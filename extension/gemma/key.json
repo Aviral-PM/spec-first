@@ -1,0 +1,282 @@
+[
+  {
+    "arm": "brief",
+    "seed": 110,
+    "sha256": "970618e412bed54bc6172e155ec4bc5cc7422698e959623157a7e28d2610fcdb",
+    "task": "stock",
+    "uid": "bfcfec471a05b4a3"
+  },
+  {
+    "arm": "spec",
+    "seed": 110,
+    "sha256": "5b1b7291e16ad1ba34e519ea5effffb7f3f48d9e5dd2272442d6c4fb31fc27df",
+    "task": "stock",
+    "uid": "265367c3a2edd5c7"
+  },
+  {
+    "arm": "spec",
+    "seed": 110,
+    "sha256": "d6ad11a8ab290ac5fa148920ce24275045ae11a5308327e9c14a7c93604ce481",
+    "task": "outages",
+    "uid": "b422a76702cde536"
+  },
+  {
+    "arm": "brief",
+    "seed": 110,
+    "sha256": "3a015a5e2808a3c86d1fa2d905c3fd9095b433b28091c5d88179e0f4e6f3b269",
+    "task": "outages",
+    "uid": "7df6aeb4f1f4eeed"
+  },
+  {
+    "arm": "spec",
+    "seed": 111,
+    "sha256": "098bdf73dafcf7abf45ab31ecb3f69a48a0438bbd5f50015c43ffefd24bf3d3a",
+    "task": "stock",
+    "uid": "c3083921a99ce7d5"
+  },
+  {
+    "arm": "brief",
+    "seed": 111,
+    "sha256": "2247981bd20c83f97514441caf73082ee5d507a4dcc7e6c7d9e840ce240e1227",
+    "task": "stock",
+    "uid": "907b05efd0d4de3d"
+  },
+  {
+    "arm": "brief",
+    "seed": 111,
+    "sha256": "0f3e9a0196972ec3c2f769fba38355283099c3caef74cd282ce9daca9443d472",
+    "task": "outages",
+    "uid": "b4e799bcc130ad66"
+  },
+  {
+    "arm": "spec",
+    "seed": 111,
+    "sha256": "46e7398483c4be2ceb2bda97bb5a56b792d537dde5f9f3e96be67fd53fe7d4f7",
+    "task": "outages",
+    "uid": "c8af9990ac2c6302"
+  },
+  {
+    "arm": "brief",
+    "seed": 112,
+    "sha256": "bc6d94cb90a2eccea6330c1a358be2c84c86a72d5de71a3e3cb1ce405d127640",
+    "task": "stock",
+    "uid": "8ff664ba6bafb3ce"
+  },
+  {
+    "arm": "spec",
+    "seed": 112,
+    "sha256": "4ebaf19b9a00e0af3a8efc7c34bd5a51fa47d2b8bfeb3bf3b82543a0ba144c4d",
+    "task": "stock",
+    "uid": "7c82bc11074441de"
+  },
+  {
+    "arm": "spec",
+    "seed": 112,
+    "sha256": "2f0f84ae2ebdcea8bede051204b8fa3d9d18fd43fafc69ca8268623e3a6f1d2d",
+    "task": "outages",
+    "uid": "0663e581157a1490"
+  },
+  {
+    "arm": "brief",
+    "seed": 112,
+    "sha256": "4d25f5ac853c80d9e7ccebf071da72d295ef48959cb4173e5fdac66a3e1fdfa6",
+    "task": "outages",
+    "uid": "f1464d600db8d972"
+  },
+  {
+    "arm": "spec",
+    "seed": 113,
+    "sha256": "79f23c842faeb943489ddbd7edf38f07711bec1d7c30c646de2ed4743ef29955",
+    "task": "stock",
+    "uid": "5b4b9d5f244e0ac0"
+  },
+  {
+    "arm": "brief",
+    "seed": 113,
+    "sha256": "15676edbcf11f80e808b2c9e26c5cb0dd0ff1b0fb1537643cb7d098c87e443de",
+    "task": "stock",
+    "uid": "a4911d0e4092cb14"
+  },
+  {
+    "arm": "brief",
+    "seed": 113,
+    "sha256": "9704d63449f42c757f584e8c110c25a568f018bf942550666a4946b13aef3ffd",
+    "task": "outages",
+    "uid": "74e8bc7c8417746b"
+  },
+  {
+    "arm": "spec",
+    "seed": 113,
+    "sha256": "f214d7ecb85ef859f20947d087b200e632454df150c63e9c426c9b92163f819e",
+    "task": "outages",
+    "uid": "596c6907d949e95c"
+  },
+  {
+    "arm": "brief",
+    "seed": 114,
+    "sha256": "d299ceceb326711bd37a0766257fb5437c871fc36c73c65ed509248d5b86dcfa",
+    "task": "stock",
+    "uid": "24cc24c3e901a80a"
+  },
+  {
+    "arm": "spec",
+    "seed": 114,
+    "sha256": "ceead56d431be60f1588006f5dbe036be8e83ba8221a5d4c4b0ad7fdfc96855e",
+    "task": "stock",
+    "uid": "574111a938e4f2a7"
+  },
+  {
+    "arm": "spec",
+    "seed": 114,
+    "sha256": "cc57c63540e817358718d1b5272e695db047f043a76aa970b026f9eda4e79519",
+    "task": "outages",
+    "uid": "a6e0db6826327440"
+  },
+  {
+    "arm": "brief",
+    "seed": 114,
+    "sha256": "0f7f10c29d53a6f64281d2e7b61ab24cd1ee263c9b0f18021d3d603a26fa7ab6",
+    "task": "outages",
+    "uid": "9b9db50acb3a73e0"
+  },
+  {
+    "arm": "spec",
+    "seed": 115,
+    "sha256": "4670327d5ec727682102bc702c822b51662d8825c3eec55904ec336024682583",
+    "task": "stock",
+    "uid": "5803309168426704"
+  },
+  {
+    "arm": "brief",
+    "seed": 115,
+    "sha256": "9f7b0f69933535dc92f033ed3d5bc4e83d6fbfaba0af2ea1398a36107d9f634a",
+    "task": "stock",
+    "uid": "ebefdc5c2b4a916d"
+  },
+  {
+    "arm": "brief",
+    "seed": 115,
+    "sha256": "9438e18add5a98dbec25e14075e019b909393c586faf949dae13311d5633389d",
+    "task": "outages",
+    "uid": "75cd7fb6eec9bee7"
+  },
+  {
+    "arm": "spec",
+    "seed": 115,
+    "sha256": "1a34e834948cefc11c2bf5281dd33119aa300c4e676585340de582628f610a3a",
+    "task": "outages",
+    "uid": "c2328e16c1ce6d88"
+  },
+  {
+    "arm": "brief",
+    "seed": 116,
+    "sha256": "294d5da7cbfc08f6d168caf9905a2918f55ff34a6d3aec38864216120dae8924",
+    "task": "stock",
+    "uid": "2330fe3795538b85"
+  },
+  {
+    "arm": "spec",
+    "seed": 116,
+    "sha256": "7f5557df83d3b62a37040a9fbd89651c17848449800c16e2eb94ec3a80728c45",
+    "task": "stock",
+    "uid": "434116bd8789b5b6"
+  },
+  {
+    "arm": "spec",
+    "seed": 116,
+    "sha256": "ff64b6c89c1954c2f8a94276bb07eb2abda9f0286acaa3608e1c2476117bc2f8",
+    "task": "outages",
+    "uid": "ebd9f2fe53abc5f8"
+  },
+  {
+    "arm": "brief",
+    "seed": 116,
+    "sha256": "0d0dea87a37fb0005fd970567a26ffdd477c9251eb747e6d516defed43ba0008",
+    "task": "outages",
+    "uid": "9c1640a90783c55b"
+  },
+  {
+    "arm": "spec",
+    "seed": 117,
+    "sha256": "27cc88491a5558e58148ac38cfe33b456cad60431b62b1145253b3f4113e05b2",
+    "task": "stock",
+    "uid": "b872b1e0729221b3"
+  },
+  {
+    "arm": "brief",
+    "seed": 117,
+    "sha256": "20037d5ff1b208eac76c05439fd0d00bdc7dc85c435868dea88c4c811b181708",
+    "task": "stock",
+    "uid": "e6e57779f9bf1bc1"
+  },
+  {
+    "arm": "brief",
+    "seed": 117,
+    "sha256": "6eac08bd9f84ba18999e0510cea3941e45add339c33be4eed27e4b16b79eb4aa",
+    "task": "outages",
+    "uid": "47c688753f9eeb33"
+  },
+  {
+    "arm": "spec",
+    "seed": 117,
+    "sha256": "8e80848c6b569ff43653994e595f8856a1d6fd2fc1b3391852d4303bf7e1a992",
+    "task": "outages",
+    "uid": "a1d54b81d21e9985"
+  },
+  {
+    "arm": "brief",
+    "seed": 118,
+    "sha256": "94394b6d08dcf697e8ffc22af9137426cc25d198f085d03e13324879f5af2d49",
+    "task": "stock",
+    "uid": "89d782825f674689"
+  },
+  {
+    "arm": "spec",
+    "seed": 118,
+    "sha256": "32efb64b0dc9ab4a1c1fa43f964ecdb91136dd42d51e7a0db7a4a08bca3273c2",
+    "task": "stock",
+    "uid": "bb945325c76d39ad"
+  },
+  {
+    "arm": "spec",
+    "seed": 118,
+    "sha256": "3216bf667731cedab0cdd519cc2495687525323a1ec6b4905f43a6ca7d1c9fb7",
+    "task": "outages",
+    "uid": "f09353d70bd8fa3b"
+  },
+  {
+    "arm": "brief",
+    "seed": 118,
+    "sha256": "14e4fc97fe0a0e2e31924409aca1c05f4dc52bd5d28f936a50881fd99ab526a4",
+    "task": "outages",
+    "uid": "b8b5ada945e1104f"
+  },
+  {
+    "arm": "spec",
+    "seed": 119,
+    "sha256": "a5439e00282cdd9ed3bac082056c7966ffe1ff4975cb163c54863fec39621a8e",
+    "task": "stock",
+    "uid": "e05d40e62c27c2ac"
+  },
+  {
+    "arm": "brief",
+    "seed": 119,
+    "sha256": "35e7726a2b127cf3ff4b192da1e72dde001e36d97c8e60c781fec2dc21ef50bb",
+    "task": "stock",
+    "uid": "2e621a94d92e410e"
+  },
+  {
+    "arm": "brief",
+    "seed": 119,
+    "sha256": "d0f2c9495bbea2cf0eff25ca05de4f689976f307628641a2a193163626c24280",
+    "task": "outages",
+    "uid": "a665cf868dd29eb8"
+  },
+  {
+    "arm": "spec",
+    "seed": 119,
+    "sha256": "034b37c0bfb666250d29a358dfbd5ae415c7652b4707582b81fab6e8844a49f8",
+    "task": "outages",
+    "uid": "7ba29ae705eb1d98"
+  }
+]

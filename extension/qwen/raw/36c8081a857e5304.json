@@ -1,0 +1,41 @@
+{
+  "request": {
+    "messages": [
+      {
+        "content": "Implement the requested library function in modern JavaScript for Node.js. Reply only with complete source defining a synchronous function solve(input) that returns a JSON value. No imports, exports, I/O, globals outside standard ECMAScript, external packages, tests, Markdown or explanation. All inputs satisfy the stated preconditions. The caller handles JSON parsing and serialization.\n",
+        "role": "system"
+      },
+      {
+        "content": "Our on-call engineers need to turn noisy outage alerts into a shift report for the service desk without double-counting downtime. We'll send {window, gap, alerts}. The window is [start,end] and alerts is an array of [service,start,end]. All times are integer minutes with start included and end excluded. The window has positive length, but ignore zero-length or reversed alerts. Service IDs are case-sensitive nonempty ASCII alphanumeric strings. Gap is a nonnegative integer in minutes and all arithmetic is safe integer. Only count the part inside the window and drop empty intersections. Handle unsorted input, duplicates and overlaps. For each service, group outages into one incident whenever the quiet time between them is at most gap, including touching intervals. This can chain. Give us an array of {service,start,end,down} per incident. Use the first and last bounds of the clipped outages for the span, but down counts only minutes actually covered, once each, excluding all quiet gaps. Sort the whole report by start, then service in ASCII order, then end, all ascending. Don't do date conversion, validation or storage.\n",
+        "role": "user"
+      }
+    ],
+    "model": "qwen3.5:9b",
+    "options": {
+      "num_ctx": 8192,
+      "num_predict": 3072,
+      "seed": 118,
+      "temperature": 0.4
+    },
+    "stream": false,
+    "think": false
+  },
+  "response": {
+    "created_at": "2026-12-23T03:32:37.49054Z",
+    "done": true,
+    "done_reason": "stop",
+    "eval_count": 796,
+    "eval_duration": 13081315125,
+    "load_duration": 451584,
+    "message": {
+      "content": "function solve(input) {\n  const { window: [winStart, winEnd], gap, alerts } = input;\n  \n  if (winStart >= winEnd) return [];\n  if (!Array.isArray(alerts)) return [];\n\n  // Filter valid alerts: non-empty, sorted start < end, and within the global window bounds\n  let filteredAlerts = alerts.filter(a => {\n    if (!Array.isArray(a) || a.length !== 3) return false;\n    const [service, s, e] = a;\n    if (typeof service !== 'string' || service.trim() === '') return false;\n    // Service ID check: nonempty ASCII alphanumeric\n    if (!/^[a-zA-Z0-9]+$/.test(service)) return false;\n    if (s >= e) return false; // Ignore zero-length or reversed alerts\n    // Clip to window bounds\n    const clippedS = Math.max(s, winStart);\n    const clippedE = Math.min(e, winEnd);\n    if (clippedS < clippedE) {\n      return true;\n    }\n    return false;\n  });\n\n  // Group by service\n  const services = {};\n  \n  for (const [service, s, e] of filteredAlerts) {\n    if (!services[service]) {\n      services[service] = [];\n    }\n    services[service].push({ s, e });\n  }\n\n  const result = [];\n\n  for (const service in services) {\n    const intervals = services[service];\n    \n    // Sort intervals by start time\n    intervals.sort((a, b) => a.s - b.s);\n\n    // Merge intervals based on gap\n    let incidents = [];\n    let currentIncident = null;\n\n    for (const interval of intervals) {\n      if (currentIncident === null) {\n        currentIncident = { s: interval.s, e: interval.e, down: interval.e - interval.s };\n      } else {\n        const timeDiff = interval.s - currentIncident.e;\n        \n        // If the gap between the end of the last incident and start of this one is <= gap\n        if (timeDiff <= gap) {\n          // Merge\n          currentIncident.e = Math.max(currentIncident.e, interval.e);\n          currentIncident.down += (interval.e - interval.s);\n          // Note: We do not subtract the gap because the problem says \"down counts only minutes actually covered\"\n          // and \"excluding all quiet gaps\". The previous calculation `currentIncident.down` already excluded the gap.\n          // When merging, we add the new duration. The gap between them is not added to down.\n        } else {\n          // Start a new incident\n          incidents.push(currentIncident);\n          currentIncident = { s: interval.s, e: interval.e, down: interval.e - interval.s };\n        }\n      }\n    }\n    \n    if (currentIncident !== null) {\n      incidents.push(currentIncident);\n    }\n\n    // Add to result\n    for (const incident of incidents) {\n      result.push({\n        service,\n        start: incident.s,\n        end: incident.e,\n        down: incident.down\n      });\n    }\n  }\n\n  // Sort the whole report by start, then service in ASCII order, then end\n  result.sort((a, b) => {\n    if (a.start !== b.start) return a.start - b.start;\n    if (a.service !== b.service) return a.service.localeCompare(b.service);\n    return a.end - b.end;\n  });\n\n  return result;\n}",
+      "role": "assistant"
+    },
+    "model": "qwen3.5:9b",
+    "prompt_eval_cached_count": 315,
+    "prompt_eval_count": 316,
+    "prompt_eval_duration": 5708,
+    "total_duration": 13082920625
+  },
+  "wall_ns": 13083493625
+}

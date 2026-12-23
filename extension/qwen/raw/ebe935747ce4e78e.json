@@ -1,0 +1,41 @@
+{
+  "request": {
+    "messages": [
+      {
+        "content": "Implement the requested library function in modern JavaScript for Node.js. Reply only with complete source defining a synchronous function solve(input) that returns a JSON value. No imports, exports, I/O, globals outside standard ECMAScript, external packages, tests, Markdown or explanation. All inputs satisfy the stated preconditions. The caller handles JSON parsing and serialization.\n",
+        "role": "system"
+      },
+      {
+        "content": "I run a shop and want the packers to know which orders we can ship without overselling. Build a reservation function for our packing screen. Input is {stock, orders}, with stock a map of SKU to available units and orders an array of {id, rush, items}. Each item is [sku, quantity]. Rush is boolean. Try rush orders first and keep arrival order within each tier, but please give us the results in the original input order. Reserve each order in full or leave the stock alone and keep trying later orders. We sometimes get the same SKU on several lines so count them together. Missing SKUs have zero units. Return {results, remaining} with one {id, status, short} per order. Use \"shipped\" with an empty short object for success or \"waiting\" with a map of just the missing quantities per SKU at that turn, including every deficit. Remaining should have exactly the original stock keys even if exhausted. An empty order ships. IDs and SKU names are nonempty case-sensitive ASCII alphanumeric strings, order IDs unique, quantities positive integers, stock nonnegative integers, totals safe integers. No restocks, persistence or input validation.\n",
+        "role": "user"
+      }
+    ],
+    "model": "qwen3.5:9b",
+    "options": {
+      "num_ctx": 8192,
+      "num_predict": 3072,
+      "seed": 116,
+      "temperature": 0.4
+    },
+    "stream": false,
+    "think": false
+  },
+  "response": {
+    "created_at": "2026-12-23T03:30:24.755552Z",
+    "done": true,
+    "done_reason": "stop",
+    "eval_count": 507,
+    "eval_duration": 7709677000,
+    "load_duration": 3361875,
+    "message": {
+      "content": "function solve(input) {\n  const { stock, orders } = input;\n  \n  // Create a mutable copy of stock for tracking remaining units\n  let currentStock = {};\n  for (const sku in stock) {\n    currentStock[sku] = stock[sku];\n  }\n\n  // Separate orders into rush and non-rush groups while preserving original indices\n  const rushOrders = [];\n  const normalOrders = [];\n  \n  for (let i = 0; i < orders.length; i++) {\n    const order = orders[i];\n    if (order.rush) {\n      rushOrders.push({ id: order.id, index: i, items: order.items });\n    } else {\n      normalOrders.push({ id: order.id, index: i, items: order.items });\n    }\n  }\n\n  // Process rush orders first, maintaining their arrival order\n  const results = new Array(orders.length);\n  \n  function processOrder(order) {\n    let canShip = true;\n    const missing = {};\n    \n    for (const item of order.items) {\n      const [sku, qty] = item;\n      if (!currentStock.hasOwnProperty(sku)) {\n        currentStock[sku] = 0;\n      }\n      \n      if (currentStock[sku] < qty) {\n        canShip = false;\n        missing[sku] = qty - currentStock[sku];\n      } else {\n        currentStock[sku] -= qty;\n      }\n    }\n    \n    if (canShip) {\n      results[order.index] = { id: order.id, status: 'shipped', short: {} };\n    } else {\n      results[order.index] = { id: order.id, status: 'waiting', short: missing };\n    }\n  }\n\n  // Process rush orders first\n  for (const order of rushOrders) {\n    processOrder(order);\n  }\n\n  // Then process normal orders in their original arrival order\n  for (const order of normalOrders) {\n    processOrder(order);\n  }\n\n  // Prepare remaining stock object with all original keys\n  const remaining = {};\n  for (const sku in stock) {\n    remaining[sku] = currentStock[sku];\n  }\n\n  return { results, remaining };\n}",
+      "role": "assistant"
+    },
+    "model": "qwen3.5:9b",
+    "prompt_eval_cached_count": 324,
+    "prompt_eval_count": 325,
+    "prompt_eval_duration": 6667,
+    "total_duration": 7714178375
+  },
+  "wall_ns": 7714860958
+}

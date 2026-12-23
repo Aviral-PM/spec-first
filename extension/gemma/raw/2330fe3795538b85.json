@@ -1,0 +1,41 @@
+{
+  "request": {
+    "messages": [
+      {
+        "content": "Implement the requested library function in modern JavaScript for Node.js. Reply only with complete source defining a synchronous function solve(input) that returns a JSON value. No imports, exports, I/O, globals outside standard ECMAScript, external packages, tests, Markdown or explanation. All inputs satisfy the stated preconditions. The caller handles JSON parsing and serialization.\n",
+        "role": "system"
+      },
+      {
+        "content": "I run a shop and want the packers to know which orders we can ship without overselling. Build a reservation function for our packing screen. Input is {stock, orders}, with stock a map of SKU to available units and orders an array of {id, rush, items}. Each item is [sku, quantity]. Rush is boolean. Try rush orders first and keep arrival order within each tier, but please give us the results in the original input order. Reserve each order in full or leave the stock alone and keep trying later orders. We sometimes get the same SKU on several lines so count them together. Missing SKUs have zero units. Return {results, remaining} with one {id, status, short} per order. Use \"shipped\" with an empty short object for success or \"waiting\" with a map of just the missing quantities per SKU at that turn, including every deficit. Remaining should have exactly the original stock keys even if exhausted. An empty order ships. IDs and SKU names are nonempty case-sensitive ASCII alphanumeric strings, order IDs unique, quantities positive integers, stock nonnegative integers, totals safe integers. No restocks, persistence or input validation.\n",
+        "role": "user"
+      }
+    ],
+    "model": "gemma4:12b",
+    "options": {
+      "num_ctx": 8192,
+      "num_predict": 3072,
+      "seed": 116,
+      "temperature": 0.4
+    },
+    "stream": false,
+    "think": false
+  },
+  "response": {
+    "created_at": "2026-12-23T03:39:40.92831Z",
+    "done": true,
+    "done_reason": "stop",
+    "eval_count": 1303,
+    "eval_duration": 20388849666,
+    "load_duration": 339417,
+    "message": {
+      "content": "function solve({stock, orders}) {\n  const results = [];\n  const remaining = { ...stock };\n  const orderData = orders.map(o => ({\n    ...o,\n    itemsMap: o.items.reduce((acc, [sku, qty]) => {\n      acc[sku] = (acc[sku] || 0) + qty;\n      return acc;\n    }, {}),\n    totalQty: o.items.reduce((sum, [_, qty]) => sum + qty, 0)\n  }));\n\n  const sortedIndices = [...Array(orders.length).keys()].sort((a, b) => {\n    const orderA = orderData[a];\n    const orderB = orderData[b];\n    if (orderA.rush !== orderB.rush) {\n      return orderA.rush ? -1 : 1;\n    }\n    return a - b;\n  });\n\n  const statusMap = new Map();\n  const processed = new Set();\n\n  for (const idx of sortedIndices) {\n    const order = orderData[idx];\n    if (order.items.length === 0) {\n      statusMap.set(idx, { status: \"shipped\", short: {} });\n      processed.add(idx);\n      continue;\n    }\n\n    let canShip = true;\n    let missing = {};\n\n    for (const [sku, qty] of Object.entries(order.itemsMap)) {\n      const available = remaining[sku] || 0;\n      if (available < qty) {\n        canShip = false;\n        missing[sku] = qty - available;\n      }\n    }\n\n    if (canShip) {\n      for (const [sku, qty] of Object.entries(order.itemsMap)) {\n        remaining[sku] -= qty;\n      }\n      statusMap.set(idx, { status: \"shipped\", short: {} });\n      processed.add(idx);\n    } else {\n      statusMap.set(idx, { status: \"waiting\", short: missing });\n    }\n  }\n\n  // Second pass: Try to fill orders that were waiting because a previous \n  // waiting order blocked them, but could now be fulfilled.\n  // However, the prompt implies a single pass logic where we try to fulfill \n  // as many as possible in the priority order.\n  \n  // Re-evaluating: The standard way to handle \"keep trying later orders\" \n  // is to iterate through the sorted list and if an order can't be fulfilled, \n  // we skip it and try the next one in the priority list.\n  \n  const finalStatus = new Array(orders.length);\n  const finalRemaining = { ...stock };\n  const fulfilled = new Set();\n\n  // Correct logic: Iterate priority list. If can ship, ship and mark fulfilled.\n  // If not, move to next in priority list.\n  for (const idx of sortedIndices) {\n    const order = orderData[idx];\n    if (fulfilled.has(idx)) continue;\n    if (order.items.length === 0) {\n      finalStatus[idx] = { status: \"shipped\", short: {} };\n      fulfilled.add(idx);\n      continue;\n    }\n\n    let canShip = true;\n    let missing = {};\n    for (const [sku, qty] of Object.entries(order.itemsMap)) {\n      const available = finalRemaining[sku] || 0;\n      if (available < qty) {\n        canShip = false;\n        missing[sku] = qty - available;\n      }\n    }\n\n    if (canShip) {\n      for (const [sku, qty] of Object.entries(order.itemsMap)) {\n        finalRemaining[sku] -= qty;\n      }\n      finalStatus[idx] = { status: \"shipped\", short: {} };\n      fulfilled.add(idx);\n    } else {\n      finalStatus[idx] = { status: \"waiting\", short: missing };\n    }\n  }\n\n  // Final check: some orders might have become \"shippable\" because a \n  // previous order was skipped. We need to run the priority loop until \n  // no more progress can be made.\n  let changed = true;\n  while (changed) {\n    changed = false;\n    for (const idx of sortedIndices) {\n      if (fulfilled.has(idx)) continue;\n      const order = orderData[idx];\n      if (order.items.length === 0) {\n        finalStatus[idx] = { status: \"shipped\", short: {} };\n        fulfilled.add(idx);\n        changed = true;\n        continue;\n      }\n      \n      let canShip = true;\n      let missing = {};\n      for (const [sku, qty] of Object.entries(order.itemsMap)) {\n        const available = finalRemaining[sku] || 0;\n        if (available < qty) {\n          canShip = false;\n          missing[sku] = qty - available;\n        }\n      }\n\n      if (canShip) {\n        for (const [sku, qty] of Object.entries(order.itemsMap)) {\n          finalRemaining[sku] -= qty;\n        }\n        finalStatus[idx] = { status: \"shipped\", short: {} };\n        fulfilled.add(idx);\n        changed = true;\n      } else {\n        finalStatus[idx] = { status: \"waiting\", short: missing };\n      }\n    }\n  }\n\n  return {\n    results: finalStatus.map((s, i) => ({ id: orders[i].id, ...s })),\n    remaining: finalRemaining\n  };\n}",
+      "role": "assistant"
+    },
+    "model": "gemma4:12b",
+    "prompt_eval_cached_count": 325,
+    "prompt_eval_count": 326,
+    "prompt_eval_duration": 10292,
+    "total_duration": 20390622000
+  },
+  "wall_ns": 20391390125
+}

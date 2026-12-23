@@ -1,0 +1,41 @@
+{
+  "request": {
+    "messages": [
+      {
+        "content": "Implement the requested library function in modern JavaScript for Node.js. Reply only with complete source defining a synchronous function solve(input) that returns a JSON value. No imports, exports, I/O, globals outside standard ECMAScript, external packages, tests, Markdown or explanation. All inputs satisfy the stated preconditions. The caller handles JSON parsing and serialization.\n",
+        "role": "system"
+      },
+      {
+        "content": "Our on-call engineers need to turn noisy outage alerts into a shift report for the service desk without double-counting downtime. We'll send {window, gap, alerts}. The window is [start,end] and alerts is an array of [service,start,end]. All times are integer minutes with start included and end excluded. The window has positive length, but ignore zero-length or reversed alerts. Service IDs are case-sensitive nonempty ASCII alphanumeric strings. Gap is a nonnegative integer in minutes and all arithmetic is safe integer. Only count the part inside the window and drop empty intersections. Handle unsorted input, duplicates and overlaps. For each service, group outages into one incident whenever the quiet time between them is at most gap, including touching intervals. This can chain. Give us an array of {service,start,end,down} per incident. Use the first and last bounds of the clipped outages for the span, but down counts only minutes actually covered, once each, excluding all quiet gaps. Sort the whole report by start, then service in ASCII order, then end, all ascending. Don't do date conversion, validation or storage.\n",
+        "role": "user"
+      }
+    ],
+    "model": "qwen3.5:9b",
+    "options": {
+      "num_ctx": 8192,
+      "num_predict": 3072,
+      "seed": 115,
+      "temperature": 0.4
+    },
+    "stream": false,
+    "think": false
+  },
+  "response": {
+    "created_at": "2026-12-23T03:30:03.606991Z",
+    "done": true,
+    "done_reason": "stop",
+    "eval_count": 1317,
+    "eval_duration": 20730897625,
+    "load_duration": 358000,
+    "message": {
+      "content": "function solve(input) {\n  const { window: [winStart, winEnd], gap, alerts } = input;\n  \n  // Filter valid alerts: non-empty, start < end, and within the window (start >= winStart, end <= winEnd)\n  // Note: The problem says \"Only count the part inside the window\". \n  // We need to clip the intervals to [winStart, winEnd] first.\n  // An alert is relevant if its clipped version has positive length.\n  \n  const validAlerts = [];\n  \n  for (const alert of alerts) {\n    if (!Array.isArray(alert) || alert.length !== 3) continue;\n    const [service, rawStart, rawEnd] = alert;\n    \n    // Validate service ID: nonempty ASCII alphanumeric\n    if (typeof service !== 'string' || service.length === 0) continue;\n    if (!/^[a-zA-Z0-9]+$/.test(service)) continue;\n    \n    // Validate times are integers and rawStart < rawEnd\n    const start = Number(rawStart);\n    const end = Number(rawEnd);\n    if (Number.isInteger(start) && Number.isInteger(end) && start >= winStart && end <= winEnd) {\n      if (start >= end) continue; // Ignore zero-length or reversed alerts\n      \n      // Clip to window boundaries just in case, though the check above ensures they are within.\n      // Actually, the input might have alerts that partially overlap or are outside.\n      // The problem says \"Only count the part inside the window\".\n      // So we must clip [rawStart, rawEnd] to [winStart, winEnd].\n      \n      let clippedStart = Math.max(start, winStart);\n      let clippedEnd = Math.min(end, winEnd);\n      \n      if (clippedStart < clippedEnd) {\n        validAlerts.push([service, clippedStart, clippedEnd]);\n      }\n    } else if (start >= winStart && end <= winEnd) {\n       // This branch is covered by the first if.\n       // What if start < winStart or end > winEnd? We need to clip.\n       // Let's re-evaluate the logic for clipping generally.\n    }\n  }\n\n  // Re-doing the filtering and clipping logic more robustly:\n  const clippedAlerts = [];\n  for (const alert of alerts) {\n    if (!Array.isArray(alert) || alert.length !== 3) continue;\n    const [service, rawStart, rawEnd] = alert;\n    \n    if (typeof service !== 'string' || service.length === 0) continue;\n    if (!/^[a-zA-Z0-9]+$/.test(service)) continue;\n    \n    const start = Number(rawStart);\n    const end = Number(rawEnd);\n    \n    // Clip to window\n    let clippedStart = Math.max(start, winStart);\n    let clippedEnd = Math.min(end, winEnd);\n    \n    if (clippedStart < clippedEnd) {\n      clippedAlerts.push([service, clippedStart, clippedEnd]);\n    }\n  }\n\n  // Group by service\n  const groups = new Map();\n  \n  for (const [service, start, end] of clippedAlerts) {\n    if (!groups.has(service)) {\n      groups.set(service, []);\n    }\n    groups.get(service).push([start, end]);\n  }\n\n  const result = [];\n\n  for (const service of groups.keys()) {\n    const intervals = groups.get(service);\n    \n    // Sort intervals by start time\n    intervals.sort((a, b) => a[0] - b[0]);\n    \n    // Merge intervals based on 'gap'\n    let merged = [];\n    if (intervals.length > 0) {\n      let current = intervals[0];\n      \n      for (let i = 1; i < intervals.length; i++) {\n        const next = intervals[i];\n        \n        // Check if there is a gap between current end and next start\n        // Gap condition: quiet time <= gap.\n        // Quiet time = next.start - current.end.\n        // If next.start - current.end <= gap, they can be merged.\n        \n        const diff = next[0] - current[1];\n        \n        if (diff <= gap) {\n          // Merge: extend the end of current to max(current.end, next.end)\n          current[1] = Math.max(current[1], next[1]);\n        } else {\n          // Push current and start new\n          merged.push([...current]);\n          current = [...next];\n        }\n      }\n      merged.push(current);\n    }\n\n    // Construct the report items for this service\n    for (const [start, end] of merged) {\n      // Calculate 'down': minutes actually covered. Since we merged based on gap <= allowed quiet time,\n      // the resulting intervals in 'merged' represent continuous downtime blocks where no quiet period > gap existed.\n      // However, the problem says \"down counts only minutes actually covered, once each\".\n      // In our merging logic, if we have [1, 5] and [6, 10] with gap=1, we merge to [1, 10].\n      // The quiet time is 1 (minute 5). If gap >= 1, we consider it continuous.\n      // The duration of the merged block [1, 10] is 9 minutes. This represents the total downtime.\n      const down = end - start;\n      \n      result.push({ service, start, end, down });\n    }\n  }\n\n  // Sort the final report: by start (asc), then service (ASCII asc), then end (asc)\n  result.sort((a, b) => {\n    if (a.start !== b.start) return a.start - b.start;\n    if (a.service !== b.service) return a.service.localeCompare(b.service);\n    return a.end - b.end;\n  });\n\n  return result;\n}",
+      "role": "assistant"
+    },
+    "model": "qwen3.5:9b",
+    "prompt_eval_cached_count": 315,
+    "prompt_eval_count": 316,
+    "prompt_eval_duration": 6666,
+    "total_duration": 20732489416
+  },
+  "wall_ns": 20733191208
+}

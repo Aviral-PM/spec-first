@@ -1,0 +1,41 @@
+{
+  "request": {
+    "messages": [
+      {
+        "content": "Implement the requested library function in modern JavaScript for Node.js. Reply only with complete source defining a synchronous function solve(input) that returns a JSON value. No imports, exports, I/O, globals outside standard ECMAScript, external packages, tests, Markdown or explanation. All inputs satisfy the stated preconditions. The caller handles JSON parsing and serialization.\n",
+        "role": "system"
+      },
+      {
+        "content": "I run a shop and want the packers to know which orders we can ship without overselling. Build a reservation function for our packing screen. Input is {stock, orders}, with stock a map of SKU to available units and orders an array of {id, rush, items}. Each item is [sku, quantity]. Rush is boolean. Try rush orders first and keep arrival order within each tier, but please give us the results in the original input order. Reserve each order in full or leave the stock alone and keep trying later orders. We sometimes get the same SKU on several lines so count them together. Missing SKUs have zero units. Return {results, remaining} with one {id, status, short} per order. Use \"shipped\" with an empty short object for success or \"waiting\" with a map of just the missing quantities per SKU at that turn, including every deficit. Remaining should have exactly the original stock keys even if exhausted. An empty order ships. IDs and SKU names are nonempty case-sensitive ASCII alphanumeric strings, order IDs unique, quantities positive integers, stock nonnegative integers, totals safe integers. No restocks, persistence or input validation.\n",
+        "role": "user"
+      }
+    ],
+    "model": "gemma4:12b",
+    "options": {
+      "num_ctx": 8192,
+      "num_predict": 3072,
+      "seed": 119,
+      "temperature": 0.4
+    },
+    "stream": false,
+    "think": false
+  },
+  "response": {
+    "created_at": "2026-12-23T03:43:05.304809Z",
+    "done": true,
+    "done_reason": "stop",
+    "eval_count": 1404,
+    "eval_duration": 21739279500,
+    "load_duration": 452584,
+    "message": {
+      "content": "function solve({stock, orders}) {\n  const results = [];\n  const remaining = { ...stock };\n  const orderData = orders.map(o => ({\n    ...o,\n    itemsMap: o.items.reduce((acc, [sku, qty]) => {\n      acc[sku] = (acc[sku] || 0) + qty;\n      return acc;\n    }, {}),\n    totalQty: o.items.reduce((sum, [_, qty]) => sum + qty, 0)\n  }));\n\n  const processed = new Set();\n  const sortedIndices = [...Array(orders.length).keys()].sort((a, b) => {\n    const a_o = orderData[a];\n    const b_o = orderData[b];\n    if (a_o.rush !== b_o.rush) return a_o.rush ? -1 : 1;\n    return a - b;\n  });\n\n  let currentIdx = 0;\n  while (currentIdx < sortedIndices.length) {\n    const idx = sortedIndices[currentIdx];\n    const order = orderData[idx];\n    let canShip = true;\n    let missing = {};\n\n    for (const [sku, qty] of Object.entries(order.itemsMap)) {\n      const available = remaining[sku] || 0;\n      if (available < qty) {\n        canShip = false;\n        missing[sku] = qty - available;\n      }\n    }\n\n    if (canShip) {\n      for (const [sku, qty] of Object.entries(order.itemsMap)) {\n        remaining[sku] -= qty;\n      }\n      results[idx] = { id: order.id, status: \"shipped\", short: {} };\n      processed.add(idx);\n      // Don't increment currentIdx, we want to see if we can fit more in this pass\n    } else {\n      results[idx] = { id: order.id, status: \"waiting\", short: missing };\n      processed.add(idx);\n      // Move to next in sorted order\n      currentIdx++;\n    }\n  }\n\n  // Re-run logic to ensure we catch orders that become available after others are removed\n  // The prompt implies a greedy approach: try to fit as many as possible in the priority order.\n  // Let's refine the logic: we need to iterate until no more orders can be fulfilled.\n  \n  const finalResults = new Array(orders.length);\n  const finalRemaining = { ...stock };\n  const fulfilled = new Set();\n\n  let changed = true;\n  while (changed) {\n    changed = false;\n    for (const idx of sortedIndices) {\n      if (fulfilled.has(idx)) continue;\n      \n      const order = orderData[idx];\n      let canShip = true;\n      let missing = {};\n      \n      for (const [sku, qty] of Object.entries(order.itemsMap)) {\n        const available = finalRemaining[sku] || 0;\n        if (available < qty) {\n          canShip = false;\n          missing[sku] = qty - available;\n        }\n      }\n\n      if (canShip) {\n        for (const [sku, qty] of Object.entries(order.itemsMap)) {\n          finalRemaining[sku] -= qty;\n        }\n        finalResults[idx] = { id: order.id, status: \"shipped\", short: {} };\n        fulfilled.add(idx);\n        changed = true;\n      } else {\n        finalResults[idx] = { id: order.id, status: \"waiting\", short: missing };\n        // Once an order is \"waiting\" in a pass where it couldn't be fulfilled, \n        // it stays waiting unless a previous order was fulfilled.\n        // However, the prompt says \"keep trying later orders\".\n        // This means we should only mark it waiting if we've exhausted the priority list.\n      }\n    }\n    // To properly handle \"keep trying later orders\", we only mark as waiting \n    // if it's impossible to fulfill in this current pass.\n    // Let's simplify: The standard greedy approach for this is to iterate the sorted list.\n  }\n\n  // Corrected Greedy Logic:\n  const final_results = new Array(orders.length);\n  const final_rem = { ...stock };\n  const processed_final = new Set();\n\n  let progress = true;\n  while (progress) {\n    progress = false;\n    for (const idx of sortedIndices) {\n      if (processed_final.has(idx)) continue;\n      const order = orderData[idx];\n      let canShip = true;\n      let missing = {};\n      for (const [sku, qty] of Object.entries(order.itemsMap)) {\n        const avail = final_rem[sku] || 0;\n        if (avail < qty) {\n          canShip = false;\n          missing[sku] = qty - avail;\n        }\n      }\n      if (canShip) {\n        for (const [sku, qty] of Object.entries(order.itemsMap)) {\n          final_rem[sku] -= qty;\n        }\n        final_results[idx] = { id: order.id, status: \"shipped\", short: {} };\n        processed_final.add(idx);\n        progress = true;\n      }\n    }\n  }\n\n  // Fill in the waiting statuses for those not processed\n  for (let i = 0; i < orders.length; i++) {\n    if (!processed_final.has(i)) {\n      const order = orderData[i];\n      const missing = {};\n      for (const [sku, qty] of Object.entries(order.itemsMap)) {\n        const avail = final_rem[sku] || 0;\n        if (avail < qty) missing[sku] = qty - avail;\n      }\n      final_results[i] = { id: order.id, status: \"waiting\", short: missing };\n    }\n  }\n\n  return { results: final_results, remaining: final_rem };\n}",
+      "role": "assistant"
+    },
+    "model": "gemma4:12b",
+    "prompt_eval_cached_count": 325,
+    "prompt_eval_count": 326,
+    "prompt_eval_duration": 12916,
+    "total_duration": 21746269084
+  },
+  "wall_ns": 21747587292
+}

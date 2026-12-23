@@ -1,0 +1,41 @@
+{
+  "request": {
+    "messages": [
+      {
+        "content": "Implement the requested library function in modern JavaScript for Node.js. Reply only with complete source defining a synchronous function solve(input) that returns a JSON value. No imports, exports, I/O, globals outside standard ECMAScript, external packages, tests, Markdown or explanation. All inputs satisfy the stated preconditions. The caller handles JSON parsing and serialization.\n",
+        "role": "system"
+      },
+      {
+        "content": "Our on-call engineers need to turn noisy outage alerts into a shift report for the service desk without double-counting downtime. We'll send {window, gap, alerts}. The window is [start,end] and alerts is an array of [service,start,end]. All times are integer minutes with start included and end excluded. The window has positive length, but ignore zero-length or reversed alerts. Service IDs are case-sensitive nonempty ASCII alphanumeric strings. Gap is a nonnegative integer in minutes and all arithmetic is safe integer. Only count the part inside the window and drop empty intersections. Handle unsorted input, duplicates and overlaps. For each service, group outages into one incident whenever the quiet time between them is at most gap, including touching intervals. This can chain. Give us an array of {service,start,end,down} per incident. Use the first and last bounds of the clipped outages for the span, but down counts only minutes actually covered, once each, excluding all quiet gaps. Sort the whole report by start, then service in ASCII order, then end, all ascending. Don't do date conversion, validation or storage.\n",
+        "role": "user"
+      }
+    ],
+    "model": "gemma4:12b",
+    "options": {
+      "num_ctx": 8192,
+      "num_predict": 3072,
+      "seed": 117,
+      "temperature": 0.4
+    },
+    "stream": false,
+    "think": false
+  },
+  "response": {
+    "created_at": "2026-12-23T03:41:38.793155Z",
+    "done": true,
+    "done_reason": "stop",
+    "eval_count": 1404,
+    "eval_duration": 23347955083,
+    "load_duration": 1133584,
+    "message": {
+      "content": "function solve({ window, gap, alerts }) {\n  const [winStart, winEnd] = window;\n  const serviceMap = new Map();\n\n  for (const [service, start, end] of alerts) {\n    if (service === \"\" || start >= end) continue;\n\n    const actualStart = Math.max(winStart, start);\n    const actualEnd = Math.min(winEnd, end);\n\n    if (actualStart < actualEnd) {\n      if (!serviceMap.has(service)) serviceMap.set(service, []);\n      serviceMap.get(service).push([actualStart, actualEnd]);\n    }\n  }\n\n  const result = [];\n\n  for (const [service, intervals] of serviceMap.entries()) {\n    // Sort by start time\n    intervals.sort((a, b) => a[0] - b[0]);\n\n    const merged = [];\n    if (intervals.length > 0) {\n      let [currStart, currEnd] = intervals[0];\n\n      for (let i = 1; i < intervals.length; i++) {\n        const [nextStart, nextEnd] = intervals[i];\n        // If gap between current end and next start is <= gap, merge\n        if (nextStart - currEnd <= gap) {\n          currEnd = Math.max(currEnd, nextEnd);\n        } else {\n          merged.push([currStart, currEnd]);\n          [currStart, currEnd] = [nextStart, nextEnd];\n        }\n      }\n      merged.push([currStart, currEnd]);\n    }\n\n    for (const [mStart, mEnd] of merged) {\n      let totalDown = 0;\n      // Calculate unique minutes covered by original intervals within this merged span\n      // Since merged spans are formed by joining overlapping/near-touching intervals,\n      // we need to find the union of the original intervals that contribute to this span.\n      // However, the prompt says \"down counts only minutes actually covered, once each, \n      // excluding all quiet gaps\". Since we merged based on gap, the \"down\" time \n      // is the sum of the lengths of the original intervals that were merged.\n      \n      // Re-evaluating: The merged span is [mStart, mEnd]. \n      // The \"down\" time is the sum of lengths of the original intervals that were \n      // joined into this specific merged block.\n      \n      // Let's refine the merging logic to track the original duration sum.\n      // Because a merged block is a sequence of intervals where each gap <= gap.\n    }\n    \n    // Correct approach for down time:\n    // For each merged block, the 'down' time is the sum of lengths of \n    // the original intervals that were joined into it.\n    // Wait, the prompt says \"once each\". If original intervals overlapped, \n    // we should only count the union.\n    \n    // Let's re-process the merged blocks correctly:\n    // A merged block is formed by a sequence of original intervals where \n    // gap <= gap. The 'down' time is the length of the union of those \n    // original intervals.\n  }\n\n  // Let's rewrite the grouping logic clearly.\n  const finalReport = [];\n  for (const [service, intervals] of serviceMap.entries()) {\n    intervals.sort((a, b) => a[0] - b[0]);\n    \n    let i = 0;\n    while (i < intervals.length) {\n      let [currStart, currEnd] = intervals[i];\n      let group = [intervals[i]];\n      let j = i + 1;\n      while (j < intervals.length && intervals[j][0] - currEnd <= gap) {\n        group.push(intervals[j]);\n        currEnd = Math.max(currEnd, intervals[j][1]);\n        j++;\n      }\n      \n      // Calculate union of intervals in 'group'\n      // Since they are sorted and we know they are connected by gap <= gap,\n      // we still need to handle overlaps within the group.\n      let unionStart = group[0][0];\n      let unionEnd = group[0][1];\n      let totalDown = 0;\n      \n      // Standard interval union for the group\n      let sortedGroup = [...group].sort((a, b) => a[0] - b[0]);\n      let currentUnionStart = sortedGroup[0][0];\n      let currentUnionEnd = sortedGroup[0][1];\n      \n      for (let k = 1; k < sortedGroup.length; k++) {\n        if (sortedGroup[k][0] < currentUnionEnd) {\n          currentUnionEnd = Math.max(currentUnionEnd, sortedGroup[k][1]);\n        } else {\n          totalDown += (currentUnionEnd - currentUnionStart);\n          currentUnionStart = sortedGroup[k][0];\n          currentUnionEnd = sortedGroup[k][1];\n        }\n      }\n      totalDown += (currentUnionEnd - currentUnionStart);\n\n      // The span is the first start and last end of the group\n      const minStart = sortedGroup[0][0];\n      const maxEnd = sortedGroup[sortedGroup.length - 1][1];\n      \n      // Wait, the prompt says \"first and last bounds of the clipped outages for the span\"\n      // This means the min of the first start in the group and max of the last end.\n      // Since they are sorted, it's group[0][0] and group[last][1].\n      \n      finalReport.push({\n        service,\n        start: minStart,\n        end: maxEnd,\n        down: totalDown\n      });\n      \n      i = j;\n    }\n  }\n\n  finalReport.sort((a, b) => {\n    if (a.start !== b.start) return a.start - b.start;\n    if (a.service !== b.service) return a.service < b.service ? -1 : 1;\n    return a.end - b.end;\n  });\n\n  return finalReport;\n}",
+      "role": "assistant"
+    },
+    "model": "gemma4:12b",
+    "prompt_eval_cached_count": 324,
+    "prompt_eval_count": 325,
+    "prompt_eval_duration": 12042,
+    "total_duration": 23350505917
+  },
+  "wall_ns": 23352005833
+}

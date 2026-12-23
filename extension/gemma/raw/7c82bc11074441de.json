@@ -1,0 +1,41 @@
+{
+  "request": {
+    "messages": [
+      {
+        "content": "Implement the requested library function in modern JavaScript for Node.js. Reply only with complete source defining a synchronous function solve(input) that returns a JSON value. No imports, exports, I/O, globals outside standard ECMAScript, external packages, tests, Markdown or explanation. All inputs satisfy the stated preconditions. The caller handles JSON parsing and serialization.\n",
+        "role": "system"
+      },
+      {
+        "content": "# Stock reservations\n\n## Problem\nDecide which orders the shop can ship without overselling.\n\n## Users\nThe shop operator supplies orders. Packers read the packing screen.\n\n## Requirements and acceptance criteria\n1. Accept {stock, orders}. Stock maps SKU to available units. Each order in the array has {id, rush, items}, with boolean rush and an array of [sku, quantity] pairs. Accept case-sensitive nonempty ASCII alphanumeric SKU names and unique order IDs of the same form, positive integer quantities, nonnegative integer stock and safe integer totals.\n   - Acceptance: return {results, remaining}. Results has one {id, status, short} for each order in original input order.\n2. Prioritize rush orders.\n   - Acceptance: all rush orders get a turn before ordinary orders. Within each tier the earlier arrival has first claim.\n3. Reserve complete orders only.\n   - Acceptance: when stock covers all lines, deduct the full demand and report \"shipped\" with short equal to {}. Otherwise report \"waiting\" and leave all stock unchanged. Continue to the next order in either case.\n4. Explain shortages and expose final inventory.\n   - Acceptance: short maps exactly the deficient SKUs to units missing at the order's turn. Remaining maps exactly the incoming stock keys to their final quantities, including zero.\n\n## Edge cases\nCombine repeated lines for the same SKU. Treat absent stock as zero. Empty orders ship.\n\n## Out of scope\nRestocks, persistence and input validation.\n",
+        "role": "user"
+      }
+    ],
+    "model": "gemma4:12b",
+    "options": {
+      "num_ctx": 8192,
+      "num_predict": 3072,
+      "seed": 112,
+      "temperature": 0.4
+    },
+    "stream": false,
+    "think": false
+  },
+  "response": {
+    "created_at": "2026-12-23T03:36:49.130616Z",
+    "done": true,
+    "done_reason": "stop",
+    "eval_count": 536,
+    "eval_duration": 7417081542,
+    "load_duration": 3453708,
+    "message": {
+      "content": "function solve(input) {\n  const { stock, orders } = input;\n  const currentStock = new Map();\n  for (const [sku, qty] of Object.entries(stock)) {\n    currentStock.set(sku, qty);\n  }\n\n  const results = [];\n  const remaining = {};\n\n  const processOrder = (order) => {\n    const items = new Map();\n    for (const [sku, qty] of order.items) {\n      items.set(sku, (items.get(sku) || 0) + qty);\n    }\n\n    let canShip = true;\n    const requirements = [];\n\n    for (const [sku, qty] of items) {\n      const available = currentStock.get(sku) || 0;\n      if (available < qty) {\n        canShip = false;\n      }\n      requirements.push({ sku, needed: qty, available: currentStock.get(sku) || 0 });\n    }\n\n    if (canShip) {\n      for (const req of requirements) {\n        currentStock.set(req.sku, currentStock.get(req.sku) - req.needed);\n      }\n      results.push({\n        id: order.id,\n        status: \"shipped\",\n        short: {}\n      });\n    } else {\n      const short = {};\n      for (const req of requirements) {\n        if (req.available < req.needed) {\n          short[req.sku] = req.needed - req.available;\n        }\n      }\n      results.push({\n        id: order.id,\n        status: \"waiting\",\n        short: short\n      });\n    }\n  };\n\n  const rushOrders = [];\n  const normalOrders = [];\n\n  for (const order of orders) {\n    if (order.rush) {\n      rushOrders.push(order);\n    } else {\n      normalOrders.push(order);\n    }\n  }\n\n  for (const order of rushOrders) {\n    processOrder(order);\n  }\n  for (const order of normalOrders) {\n    processOrder(order);\n  }\n\n  for (const [sku, qty] of currentStock) {\n    remaining[sku] = qty;\n  }\n\n  return {\n    results,\n    remaining\n  };\n}",
+      "role": "assistant"
+    },
+    "model": "gemma4:12b",
+    "prompt_eval_cached_count": 404,
+    "prompt_eval_count": 405,
+    "prompt_eval_duration": 6334,
+    "total_duration": 7422335333
+  },
+  "wall_ns": 7422896792
+}

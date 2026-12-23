@@ -1,0 +1,1496 @@
+[
+  {
+    "brief": {
+      "output": 1334,
+      "passed": 7,
+      "prompt": 326,
+      "source_bytes": 4281,
+      "tokens": 1660,
+      "uid": "bfcfec471a05b4a3",
+      "wall_ns": 25245788708,
+      "words": 189
+    },
+    "changes": {
+      "both_fail": [],
+      "both_pass": [
+        "single",
+        "exact",
+        "kit",
+        "separated",
+        "idle",
+        "emptyCart",
+        "large"
+      ],
+      "gain": [
+        "less",
+        "deplete",
+        "independent",
+        "jump",
+        "rushQueue",
+        "normalQueue",
+        "bothQueues",
+        "failedRush",
+        "snapshot",
+        "noPartial",
+        "allMissing",
+        "double",
+        "unknownTwice",
+        "mixedDeficits",
+        "case",
+        "objectNames",
+        "stringIds"
+      ],
+      "loss": []
+    },
+    "groups": {
+      "boundaries": [
+        3,
+        6
+      ],
+      "priority": [
+        0,
+        6
+      ],
+      "routine": [
+        3,
+        6
+      ],
+      "shortage": [
+        1,
+        6
+      ]
+    },
+    "seed": 110,
+    "spec": {
+      "output": 948,
+      "passed": 24,
+      "prompt": 405,
+      "source_bytes": 3166,
+      "tokens": 1353,
+      "uid": "265367c3a2edd5c7",
+      "wall_ns": 17339324167,
+      "words": 229
+    },
+    "task": "stock"
+  },
+  {
+    "brief": {
+      "output": 2668,
+      "passed": 0,
+      "prompt": 325,
+      "source_bytes": 8813,
+      "tokens": 2993,
+      "uid": "7df6aeb4f1f4eeed",
+      "wall_ns": 43669579875,
+      "words": 176
+    },
+    "changes": {
+      "both_fail": [
+        "objectNames"
+      ],
+      "both_pass": [],
+      "gain": [
+        "one",
+        "two",
+        "overlap",
+        "nested",
+        "duplicate",
+        "bridge",
+        "touch",
+        "threshold",
+        "beyond",
+        "chain",
+        "mixed",
+        "nestedGap",
+        "silent",
+        "outside",
+        "trim",
+        "invalid",
+        "negative",
+        "enclosed",
+        "services",
+        "ascii",
+        "lexical",
+        "interleave",
+        "clippedTie"
+      ],
+      "loss": []
+    },
+    "groups": {
+      "coverage": [
+        0,
+        6
+      ],
+      "ordering": [
+        0,
+        5
+      ],
+      "quiet": [
+        0,
+        6
+      ],
+      "window": [
+        0,
+        6
+      ]
+    },
+    "seed": 110,
+    "spec": {
+      "output": 1718,
+      "passed": 23,
+      "prompt": 399,
+      "source_bytes": 5594,
+      "tokens": 2117,
+      "uid": "b422a76702cde536",
+      "wall_ns": 29789512708,
+      "words": 223
+    },
+    "task": "outages"
+  },
+  {
+    "brief": {
+      "output": 1548,
+      "passed": 0,
+      "prompt": 326,
+      "source_bytes": 5310,
+      "tokens": 1874,
+      "uid": "907b05efd0d4de3d",
+      "wall_ns": 25625544250,
+      "words": 189
+    },
+    "changes": {
+      "both_fail": [],
+      "both_pass": [],
+      "gain": [
+        "single",
+        "exact",
+        "less",
+        "kit",
+        "deplete",
+        "independent",
+        "jump",
+        "rushQueue",
+        "normalQueue",
+        "bothQueues",
+        "failedRush",
+        "snapshot",
+        "noPartial",
+        "allMissing",
+        "double",
+        "separated",
+        "unknownTwice",
+        "mixedDeficits",
+        "idle",
+        "emptyCart",
+        "case",
+        "objectNames",
+        "large",
+        "stringIds"
+      ],
+      "loss": []
+    },
+    "groups": {
+      "boundaries": [
+        0,
+        6
+      ],
+      "priority": [
+        0,
+        6
+      ],
+      "routine": [
+        0,
+        6
+      ],
+      "shortage": [
+        0,
+        6
+      ]
+    },
+    "seed": 111,
+    "spec": {
+      "output": 1465,
+      "passed": 24,
+      "prompt": 405,
+      "source_bytes": 4892,
+      "tokens": 1870,
+      "uid": "c3083921a99ce7d5",
+      "wall_ns": 23785156542,
+      "words": 229
+    },
+    "task": "stock"
+  },
+  {
+    "brief": {
+      "output": 551,
+      "passed": 17,
+      "prompt": 325,
+      "source_bytes": 1654,
+      "tokens": 876,
+      "uid": "b4e799bcc130ad66",
+      "wall_ns": 8143155417,
+      "words": 176
+    },
+    "changes": {
+      "both_fail": [],
+      "both_pass": [
+        "one",
+        "two",
+        "touch",
+        "threshold",
+        "beyond",
+        "chain",
+        "silent",
+        "outside",
+        "trim",
+        "invalid",
+        "negative",
+        "services",
+        "ascii",
+        "lexical",
+        "interleave",
+        "objectNames",
+        "clippedTie"
+      ],
+      "gain": [
+        "overlap",
+        "nested",
+        "duplicate",
+        "bridge",
+        "mixed",
+        "nestedGap",
+        "enclosed"
+      ],
+      "loss": []
+    },
+    "groups": {
+      "coverage": [
+        2,
+        6
+      ],
+      "ordering": [
+        6,
+        6
+      ],
+      "quiet": [
+        4,
+        6
+      ],
+      "window": [
+        5,
+        6
+      ]
+    },
+    "seed": 111,
+    "spec": {
+      "output": 989,
+      "passed": 24,
+      "prompt": 399,
+      "source_bytes": 3052,
+      "tokens": 1388,
+      "uid": "c8af9990ac2c6302",
+      "wall_ns": 16139527167,
+      "words": 223
+    },
+    "task": "outages"
+  },
+  {
+    "brief": {
+      "output": 540,
+      "passed": 23,
+      "prompt": 326,
+      "source_bytes": 1707,
+      "tokens": 866,
+      "uid": "8ff664ba6bafb3ce",
+      "wall_ns": 7641732750,
+      "words": 189
+    },
+    "changes": {
+      "both_fail": [],
+      "both_pass": [
+        "single",
+        "exact",
+        "less",
+        "kit",
+        "deplete",
+        "independent",
+        "rushQueue",
+        "noPartial",
+        "allMissing",
+        "double",
+        "separated",
+        "unknownTwice",
+        "mixedDeficits",
+        "idle",
+        "case",
+        "large"
+      ],
+      "gain": [
+        "objectNames"
+      ],
+      "loss": [
+        "jump",
+        "normalQueue",
+        "bothQueues",
+        "failedRush",
+        "snapshot",
+        "emptyCart",
+        "stringIds"
+      ]
+    },
+    "groups": {
+      "boundaries": [
+        5,
+        4
+      ],
+      "priority": [
+        6,
+        1
+      ],
+      "routine": [
+        6,
+        6
+      ],
+      "shortage": [
+        6,
+        6
+      ]
+    },
+    "seed": 112,
+    "spec": {
+      "output": 536,
+      "passed": 17,
+      "prompt": 405,
+      "source_bytes": 1684,
+      "tokens": 941,
+      "uid": "7c82bc11074441de",
+      "wall_ns": 7422896792,
+      "words": 229
+    },
+    "task": "stock"
+  },
+  {
+    "brief": {
+      "output": 905,
+      "passed": 17,
+      "prompt": 325,
+      "source_bytes": 3240,
+      "tokens": 1230,
+      "uid": "f1464d600db8d972",
+      "wall_ns": 16063423583,
+      "words": 176
+    },
+    "changes": {
+      "both_fail": [],
+      "both_pass": [
+        "one",
+        "two",
+        "touch",
+        "threshold",
+        "beyond",
+        "chain",
+        "silent",
+        "outside",
+        "trim",
+        "invalid",
+        "negative",
+        "services",
+        "ascii",
+        "lexical",
+        "interleave",
+        "clippedTie"
+      ],
+      "gain": [
+        "overlap",
+        "nested",
+        "duplicate",
+        "bridge",
+        "mixed",
+        "nestedGap",
+        "enclosed"
+      ],
+      "loss": [
+        "objectNames"
+      ]
+    },
+    "groups": {
+      "coverage": [
+        2,
+        6
+      ],
+      "ordering": [
+        6,
+        5
+      ],
+      "quiet": [
+        4,
+        6
+      ],
+      "window": [
+        5,
+        6
+      ]
+    },
+    "seed": 112,
+    "spec": {
+      "output": 661,
+      "passed": 23,
+      "prompt": 399,
+      "source_bytes": 1885,
+      "tokens": 1060,
+      "uid": "0663e581157a1490",
+      "wall_ns": 9583574667,
+      "words": 223
+    },
+    "task": "outages"
+  },
+  {
+    "brief": {
+      "output": 525,
+      "passed": 23,
+      "prompt": 326,
+      "source_bytes": 1589,
+      "tokens": 851,
+      "uid": "a4911d0e4092cb14",
+      "wall_ns": 7849410500,
+      "words": 189
+    },
+    "changes": {
+      "both_fail": [],
+      "both_pass": [
+        "single",
+        "exact",
+        "less",
+        "kit",
+        "deplete",
+        "independent",
+        "rushQueue",
+        "noPartial",
+        "allMissing",
+        "double",
+        "separated",
+        "unknownTwice",
+        "mixedDeficits",
+        "idle",
+        "case",
+        "large"
+      ],
+      "gain": [
+        "objectNames"
+      ],
+      "loss": [
+        "jump",
+        "normalQueue",
+        "bothQueues",
+        "failedRush",
+        "snapshot",
+        "emptyCart",
+        "stringIds"
+      ]
+    },
+    "groups": {
+      "boundaries": [
+        5,
+        4
+      ],
+      "priority": [
+        6,
+        1
+      ],
+      "routine": [
+        6,
+        6
+      ],
+      "shortage": [
+        6,
+        6
+      ]
+    },
+    "seed": 113,
+    "spec": {
+      "output": 526,
+      "passed": 17,
+      "prompt": 405,
+      "source_bytes": 1633,
+      "tokens": 931,
+      "uid": "5b4b9d5f244e0ac0",
+      "wall_ns": 6975574708,
+      "words": 229
+    },
+    "task": "stock"
+  },
+  {
+    "brief": {
+      "output": 542,
+      "passed": 16,
+      "prompt": 325,
+      "source_bytes": 1591,
+      "tokens": 867,
+      "uid": "74e8bc7c8417746b",
+      "wall_ns": 7712298875,
+      "words": 176
+    },
+    "changes": {
+      "both_fail": [],
+      "both_pass": [
+        "one",
+        "two",
+        "touch",
+        "threshold",
+        "beyond",
+        "chain",
+        "silent",
+        "outside",
+        "trim",
+        "invalid",
+        "negative",
+        "services",
+        "ascii",
+        "lexical",
+        "interleave",
+        "clippedTie"
+      ],
+      "gain": [
+        "overlap",
+        "nested",
+        "duplicate",
+        "bridge",
+        "mixed",
+        "nestedGap",
+        "enclosed",
+        "objectNames"
+      ],
+      "loss": []
+    },
+    "groups": {
+      "coverage": [
+        2,
+        6
+      ],
+      "ordering": [
+        5,
+        6
+      ],
+      "quiet": [
+        4,
+        6
+      ],
+      "window": [
+        5,
+        6
+      ]
+    },
+    "seed": 113,
+    "spec": {
+      "output": 1032,
+      "passed": 24,
+      "prompt": 399,
+      "source_bytes": 3190,
+      "tokens": 1431,
+      "uid": "596c6907d949e95c",
+      "wall_ns": 16754831417,
+      "words": 223
+    },
+    "task": "outages"
+  },
+  {
+    "brief": {
+      "output": 500,
+      "passed": 1,
+      "prompt": 326,
+      "source_bytes": 1476,
+      "tokens": 826,
+      "uid": "24cc24c3e901a80a",
+      "wall_ns": 8053447875,
+      "words": 189
+    },
+    "changes": {
+      "both_fail": [],
+      "both_pass": [
+        "idle"
+      ],
+      "gain": [
+        "single",
+        "exact",
+        "less",
+        "kit",
+        "deplete",
+        "independent",
+        "jump",
+        "rushQueue",
+        "normalQueue",
+        "bothQueues",
+        "failedRush",
+        "snapshot",
+        "noPartial",
+        "allMissing",
+        "double",
+        "separated",
+        "unknownTwice",
+        "mixedDeficits",
+        "emptyCart",
+        "case",
+        "objectNames",
+        "large",
+        "stringIds"
+      ],
+      "loss": []
+    },
+    "groups": {
+      "boundaries": [
+        1,
+        6
+      ],
+      "priority": [
+        0,
+        6
+      ],
+      "routine": [
+        0,
+        6
+      ],
+      "shortage": [
+        0,
+        6
+      ]
+    },
+    "seed": 114,
+    "spec": {
+      "output": 1126,
+      "passed": 24,
+      "prompt": 405,
+      "source_bytes": 3723,
+      "tokens": 1531,
+      "uid": "574111a938e4f2a7",
+      "wall_ns": 16842239833,
+      "words": 229
+    },
+    "task": "stock"
+  },
+  {
+    "brief": {
+      "output": 559,
+      "passed": 17,
+      "prompt": 325,
+      "source_bytes": 1640,
+      "tokens": 884,
+      "uid": "9b9db50acb3a73e0",
+      "wall_ns": 7985794291,
+      "words": 176
+    },
+    "changes": {
+      "both_fail": [],
+      "both_pass": [
+        "one",
+        "two",
+        "touch",
+        "threshold",
+        "beyond",
+        "chain",
+        "silent",
+        "outside",
+        "trim",
+        "invalid",
+        "negative",
+        "services",
+        "ascii",
+        "lexical",
+        "interleave",
+        "objectNames",
+        "clippedTie"
+      ],
+      "gain": [
+        "overlap",
+        "nested",
+        "duplicate",
+        "bridge",
+        "mixed",
+        "nestedGap",
+        "enclosed"
+      ],
+      "loss": []
+    },
+    "groups": {
+      "coverage": [
+        2,
+        6
+      ],
+      "ordering": [
+        6,
+        6
+      ],
+      "quiet": [
+        4,
+        6
+      ],
+      "window": [
+        5,
+        6
+      ]
+    },
+    "seed": 114,
+    "spec": {
+      "output": 998,
+      "passed": 24,
+      "prompt": 399,
+      "source_bytes": 3111,
+      "tokens": 1397,
+      "uid": "a6e0db6826327440",
+      "wall_ns": 15561586416,
+      "words": 223
+    },
+    "task": "outages"
+  },
+  {
+    "brief": {
+      "output": 527,
+      "passed": 1,
+      "prompt": 326,
+      "source_bytes": 1576,
+      "tokens": 853,
+      "uid": "ebefdc5c2b4a916d",
+      "wall_ns": 7751806250,
+      "words": 189
+    },
+    "changes": {
+      "both_fail": [
+        "jump",
+        "normalQueue",
+        "bothQueues",
+        "failedRush",
+        "snapshot",
+        "emptyCart",
+        "stringIds"
+      ],
+      "both_pass": [
+        "idle"
+      ],
+      "gain": [
+        "single",
+        "exact",
+        "less",
+        "kit",
+        "deplete",
+        "independent",
+        "rushQueue",
+        "noPartial",
+        "allMissing",
+        "double",
+        "separated",
+        "unknownTwice",
+        "mixedDeficits",
+        "case",
+        "objectNames",
+        "large"
+      ],
+      "loss": []
+    },
+    "groups": {
+      "boundaries": [
+        1,
+        4
+      ],
+      "priority": [
+        0,
+        1
+      ],
+      "routine": [
+        0,
+        6
+      ],
+      "shortage": [
+        0,
+        6
+      ]
+    },
+    "seed": 115,
+    "spec": {
+      "output": 532,
+      "passed": 17,
+      "prompt": 405,
+      "source_bytes": 1654,
+      "tokens": 937,
+      "uid": "5803309168426704",
+      "wall_ns": 7421227375,
+      "words": 229
+    },
+    "task": "stock"
+  },
+  {
+    "brief": {
+      "output": 562,
+      "passed": 17,
+      "prompt": 325,
+      "source_bytes": 1603,
+      "tokens": 887,
+      "uid": "75cd7fb6eec9bee7",
+      "wall_ns": 8155313583,
+      "words": 176
+    },
+    "changes": {
+      "both_fail": [
+        "mixed",
+        "nestedGap"
+      ],
+      "both_pass": [
+        "one",
+        "two",
+        "touch",
+        "beyond",
+        "silent",
+        "outside",
+        "trim",
+        "invalid",
+        "services",
+        "ascii",
+        "lexical",
+        "objectNames"
+      ],
+      "gain": [
+        "overlap",
+        "nested",
+        "duplicate",
+        "bridge",
+        "enclosed"
+      ],
+      "loss": [
+        "threshold",
+        "chain",
+        "negative",
+        "interleave",
+        "clippedTie"
+      ]
+    },
+    "groups": {
+      "coverage": [
+        2,
+        6
+      ],
+      "ordering": [
+        6,
+        4
+      ],
+      "quiet": [
+        4,
+        2
+      ],
+      "window": [
+        5,
+        5
+      ]
+    },
+    "seed": 115,
+    "spec": {
+      "output": 968,
+      "passed": 17,
+      "prompt": 399,
+      "source_bytes": 3085,
+      "tokens": 1367,
+      "uid": "c2328e16c1ce6d88",
+      "wall_ns": 14677695333,
+      "words": 223
+    },
+    "task": "outages"
+  },
+  {
+    "brief": {
+      "output": 1303,
+      "passed": 18,
+      "prompt": 326,
+      "source_bytes": 4258,
+      "tokens": 1629,
+      "uid": "2330fe3795538b85",
+      "wall_ns": 20391390125,
+      "words": 189
+    },
+    "changes": {
+      "both_fail": [
+        "bothQueues",
+        "failedRush",
+        "snapshot"
+      ],
+      "both_pass": [
+        "single",
+        "exact",
+        "less",
+        "kit",
+        "deplete",
+        "independent",
+        "rushQueue",
+        "allMissing",
+        "double",
+        "separated",
+        "unknownTwice",
+        "idle",
+        "case",
+        "large"
+      ],
+      "gain": [
+        "noPartial",
+        "mixedDeficits",
+        "objectNames"
+      ],
+      "loss": [
+        "jump",
+        "normalQueue",
+        "emptyCart",
+        "stringIds"
+      ]
+    },
+    "groups": {
+      "boundaries": [
+        5,
+        4
+      ],
+      "priority": [
+        3,
+        1
+      ],
+      "routine": [
+        6,
+        6
+      ],
+      "shortage": [
+        4,
+        6
+      ]
+    },
+    "seed": 116,
+    "spec": {
+      "output": 551,
+      "passed": 17,
+      "prompt": 405,
+      "source_bytes": 1714,
+      "tokens": 956,
+      "uid": "434116bd8789b5b6",
+      "wall_ns": 7390004083,
+      "words": 229
+    },
+    "task": "stock"
+  },
+  {
+    "brief": {
+      "output": 2042,
+      "passed": 0,
+      "prompt": 325,
+      "source_bytes": 7205,
+      "tokens": 2367,
+      "uid": "9c1640a90783c55b",
+      "wall_ns": 36453478875,
+      "words": 176
+    },
+    "changes": {
+      "both_fail": [
+        "objectNames"
+      ],
+      "both_pass": [],
+      "gain": [
+        "one",
+        "two",
+        "overlap",
+        "nested",
+        "duplicate",
+        "bridge",
+        "touch",
+        "threshold",
+        "beyond",
+        "chain",
+        "mixed",
+        "nestedGap",
+        "silent",
+        "outside",
+        "trim",
+        "invalid",
+        "negative",
+        "enclosed",
+        "services",
+        "ascii",
+        "lexical",
+        "interleave",
+        "clippedTie"
+      ],
+      "loss": []
+    },
+    "groups": {
+      "coverage": [
+        0,
+        6
+      ],
+      "ordering": [
+        0,
+        5
+      ],
+      "quiet": [
+        0,
+        6
+      ],
+      "window": [
+        0,
+        6
+      ]
+    },
+    "seed": 116,
+    "spec": {
+      "output": 1997,
+      "passed": 23,
+      "prompt": 399,
+      "source_bytes": 6482,
+      "tokens": 2396,
+      "uid": "ebd9f2fe53abc5f8",
+      "wall_ns": 33107324542,
+      "words": 223
+    },
+    "task": "outages"
+  },
+  {
+    "brief": {
+      "output": 623,
+      "passed": 23,
+      "prompt": 326,
+      "source_bytes": 2125,
+      "tokens": 949,
+      "uid": "e6e57779f9bf1bc1",
+      "wall_ns": 10395927417,
+      "words": 189
+    },
+    "changes": {
+      "both_fail": [],
+      "both_pass": [
+        "single",
+        "exact",
+        "less",
+        "kit",
+        "deplete",
+        "independent",
+        "rushQueue",
+        "noPartial",
+        "allMissing",
+        "double",
+        "separated",
+        "unknownTwice",
+        "mixedDeficits",
+        "idle",
+        "case",
+        "large"
+      ],
+      "gain": [
+        "objectNames"
+      ],
+      "loss": [
+        "jump",
+        "normalQueue",
+        "bothQueues",
+        "failedRush",
+        "snapshot",
+        "emptyCart",
+        "stringIds"
+      ]
+    },
+    "groups": {
+      "boundaries": [
+        5,
+        4
+      ],
+      "priority": [
+        6,
+        1
+      ],
+      "routine": [
+        6,
+        6
+      ],
+      "shortage": [
+        6,
+        6
+      ]
+    },
+    "seed": 117,
+    "spec": {
+      "output": 522,
+      "passed": 17,
+      "prompt": 405,
+      "source_bytes": 1625,
+      "tokens": 927,
+      "uid": "b872b1e0729221b3",
+      "wall_ns": 7162650167,
+      "words": 229
+    },
+    "task": "stock"
+  },
+  {
+    "brief": {
+      "output": 1404,
+      "passed": 23,
+      "prompt": 325,
+      "source_bytes": 4911,
+      "tokens": 1729,
+      "uid": "47c688753f9eeb33",
+      "wall_ns": 23352005833,
+      "words": 176
+    },
+    "changes": {
+      "both_fail": [
+        "nestedGap"
+      ],
+      "both_pass": [
+        "one",
+        "two",
+        "overlap",
+        "nested",
+        "duplicate",
+        "bridge",
+        "touch",
+        "beyond",
+        "silent",
+        "outside",
+        "trim",
+        "invalid",
+        "enclosed",
+        "services",
+        "ascii",
+        "lexical",
+        "objectNames"
+      ],
+      "gain": [],
+      "loss": [
+        "threshold",
+        "chain",
+        "mixed",
+        "negative",
+        "interleave",
+        "clippedTie"
+      ]
+    },
+    "groups": {
+      "coverage": [
+        6,
+        6
+      ],
+      "ordering": [
+        6,
+        4
+      ],
+      "quiet": [
+        5,
+        2
+      ],
+      "window": [
+        6,
+        5
+      ]
+    },
+    "seed": 117,
+    "spec": {
+      "output": 709,
+      "passed": 17,
+      "prompt": 399,
+      "source_bytes": 2167,
+      "tokens": 1108,
+      "uid": "a1d54b81d21e9985",
+      "wall_ns": 11124105708,
+      "words": 223
+    },
+    "task": "outages"
+  },
+  {
+    "brief": {
+      "output": 537,
+      "passed": 23,
+      "prompt": 326,
+      "source_bytes": 1683,
+      "tokens": 863,
+      "uid": "89d782825f674689",
+      "wall_ns": 7907189542,
+      "words": 189
+    },
+    "changes": {
+      "both_fail": [],
+      "both_pass": [
+        "single",
+        "exact",
+        "less",
+        "kit",
+        "deplete",
+        "independent",
+        "rushQueue",
+        "noPartial",
+        "allMissing",
+        "double",
+        "separated",
+        "unknownTwice",
+        "mixedDeficits",
+        "idle",
+        "case",
+        "large"
+      ],
+      "gain": [
+        "objectNames"
+      ],
+      "loss": [
+        "jump",
+        "normalQueue",
+        "bothQueues",
+        "failedRush",
+        "snapshot",
+        "emptyCart",
+        "stringIds"
+      ]
+    },
+    "groups": {
+      "boundaries": [
+        5,
+        4
+      ],
+      "priority": [
+        6,
+        1
+      ],
+      "routine": [
+        6,
+        6
+      ],
+      "shortage": [
+        6,
+        6
+      ]
+    },
+    "seed": 118,
+    "spec": {
+      "output": 601,
+      "passed": 17,
+      "prompt": 405,
+      "source_bytes": 1967,
+      "tokens": 1006,
+      "uid": "bb945325c76d39ad",
+      "wall_ns": 8547693500,
+      "words": 229
+    },
+    "task": "stock"
+  },
+  {
+    "brief": {
+      "output": 540,
+      "passed": 17,
+      "prompt": 325,
+      "source_bytes": 1549,
+      "tokens": 865,
+      "uid": "b8b5ada945e1104f",
+      "wall_ns": 7447190125,
+      "words": 176
+    },
+    "changes": {
+      "both_fail": [],
+      "both_pass": [
+        "one",
+        "two",
+        "touch",
+        "threshold",
+        "beyond",
+        "chain",
+        "silent",
+        "outside",
+        "trim",
+        "invalid",
+        "negative",
+        "services",
+        "ascii",
+        "lexical",
+        "interleave",
+        "objectNames",
+        "clippedTie"
+      ],
+      "gain": [
+        "overlap",
+        "nested",
+        "duplicate",
+        "bridge",
+        "mixed",
+        "nestedGap",
+        "enclosed"
+      ],
+      "loss": []
+    },
+    "groups": {
+      "coverage": [
+        2,
+        6
+      ],
+      "ordering": [
+        6,
+        6
+      ],
+      "quiet": [
+        4,
+        6
+      ],
+      "window": [
+        5,
+        6
+      ]
+    },
+    "seed": 118,
+    "spec": {
+      "output": 1453,
+      "passed": 24,
+      "prompt": 399,
+      "source_bytes": 4440,
+      "tokens": 1852,
+      "uid": "f09353d70bd8fa3b",
+      "wall_ns": 22561746291,
+      "words": 223
+    },
+    "task": "outages"
+  },
+  {
+    "brief": {
+      "output": 1404,
+      "passed": 17,
+      "prompt": 326,
+      "source_bytes": 4666,
+      "tokens": 1730,
+      "uid": "2e621a94d92e410e",
+      "wall_ns": 21747587292,
+      "words": 189
+    },
+    "changes": {
+      "both_fail": [
+        "bothQueues",
+        "failedRush",
+        "snapshot",
+        "emptyCart"
+      ],
+      "both_pass": [
+        "single",
+        "exact",
+        "less",
+        "kit",
+        "deplete",
+        "independent",
+        "rushQueue",
+        "allMissing",
+        "double",
+        "separated",
+        "unknownTwice",
+        "idle",
+        "case",
+        "large"
+      ],
+      "gain": [
+        "noPartial",
+        "mixedDeficits",
+        "objectNames"
+      ],
+      "loss": [
+        "jump",
+        "normalQueue",
+        "stringIds"
+      ]
+    },
+    "groups": {
+      "boundaries": [
+        4,
+        4
+      ],
+      "priority": [
+        3,
+        1
+      ],
+      "routine": [
+        6,
+        6
+      ],
+      "shortage": [
+        4,
+        6
+      ]
+    },
+    "seed": 119,
+    "spec": {
+      "output": 533,
+      "passed": 17,
+      "prompt": 405,
+      "source_bytes": 1654,
+      "tokens": 938,
+      "uid": "e05d40e62c27c2ac",
+      "wall_ns": 7167567750,
+      "words": 229
+    },
+    "task": "stock"
+  },
+  {
+    "brief": {
+      "output": 498,
+      "passed": 17,
+      "prompt": 325,
+      "source_bytes": 1511,
+      "tokens": 823,
+      "uid": "a665cf868dd29eb8",
+      "wall_ns": 7276085250,
+      "words": 176
+    },
+    "changes": {
+      "both_fail": [
+        "clippedTie"
+      ],
+      "both_pass": [
+        "one",
+        "two",
+        "overlap",
+        "nested",
+        "duplicate",
+        "bridge",
+        "touch",
+        "beyond",
+        "silent",
+        "outside",
+        "trim",
+        "invalid",
+        "enclosed",
+        "services",
+        "lexical"
+      ],
+      "gain": [
+        "threshold",
+        "chain",
+        "mixed",
+        "nestedGap",
+        "negative",
+        "interleave"
+      ],
+      "loss": [
+        "ascii",
+        "objectNames"
+      ]
+    },
+    "groups": {
+      "coverage": [
+        6,
+        6
+      ],
+      "ordering": [
+        4,
+        3
+      ],
+      "quiet": [
+        2,
+        6
+      ],
+      "window": [
+        5,
+        6
+      ]
+    },
+    "seed": 119,
+    "spec": {
+      "output": 1433,
+      "passed": 21,
+      "prompt": 399,
+      "source_bytes": 4671,
+      "tokens": 1832,
+      "uid": "7ba29ae705eb1d98",
+      "wall_ns": 23328165375,
+      "words": 223
+    },
+    "task": "outages"
+  }
+]

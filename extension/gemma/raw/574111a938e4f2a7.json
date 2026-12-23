@@ -1,0 +1,41 @@
+{
+  "request": {
+    "messages": [
+      {
+        "content": "Implement the requested library function in modern JavaScript for Node.js. Reply only with complete source defining a synchronous function solve(input) that returns a JSON value. No imports, exports, I/O, globals outside standard ECMAScript, external packages, tests, Markdown or explanation. All inputs satisfy the stated preconditions. The caller handles JSON parsing and serialization.\n",
+        "role": "system"
+      },
+      {
+        "content": "# Stock reservations\n\n## Problem\nDecide which orders the shop can ship without overselling.\n\n## Users\nThe shop operator supplies orders. Packers read the packing screen.\n\n## Requirements and acceptance criteria\n1. Accept {stock, orders}. Stock maps SKU to available units. Each order in the array has {id, rush, items}, with boolean rush and an array of [sku, quantity] pairs. Accept case-sensitive nonempty ASCII alphanumeric SKU names and unique order IDs of the same form, positive integer quantities, nonnegative integer stock and safe integer totals.\n   - Acceptance: return {results, remaining}. Results has one {id, status, short} for each order in original input order.\n2. Prioritize rush orders.\n   - Acceptance: all rush orders get a turn before ordinary orders. Within each tier the earlier arrival has first claim.\n3. Reserve complete orders only.\n   - Acceptance: when stock covers all lines, deduct the full demand and report \"shipped\" with short equal to {}. Otherwise report \"waiting\" and leave all stock unchanged. Continue to the next order in either case.\n4. Explain shortages and expose final inventory.\n   - Acceptance: short maps exactly the deficient SKUs to units missing at the order's turn. Remaining maps exactly the incoming stock keys to their final quantities, including zero.\n\n## Edge cases\nCombine repeated lines for the same SKU. Treat absent stock as zero. Empty orders ship.\n\n## Out of scope\nRestocks, persistence and input validation.\n",
+        "role": "user"
+      }
+    ],
+    "model": "gemma4:12b",
+    "options": {
+      "num_ctx": 8192,
+      "num_predict": 3072,
+      "seed": 114,
+      "temperature": 0.4
+    },
+    "stream": false,
+    "think": false
+  },
+  "response": {
+    "created_at": "2026-12-23T03:38:18.977014Z",
+    "done": true,
+    "done_reason": "stop",
+    "eval_count": 1126,
+    "eval_duration": 16833263875,
+    "load_duration": 6753375,
+    "message": {
+      "content": "function solve(input) {\n  const { stock, orders } = input;\n  const inventory = new Map();\n  for (const [sku, qty] of Object.entries(stock)) {\n    inventory.set(sku, qty);\n  }\n\n  const results = [];\n  const remaining = {};\n\n  // Separate orders into tiers\n  const rushOrders = [];\n  const normalOrders = [];\n\n  for (const order of orders) {\n    if (order.rush) {\n      rushOrders.push(order);\n    } else {\n      normalOrders.push(order);\n    }\n  }\n\n  const processOrder = (order) => {\n    const status = \"waiting\";\n    const short = {};\n    let canShip = true;\n\n    // Aggregate items for the order (handle repeated SKUs)\n    const demand = new Map();\n    for (const [sku, qty] of order.items) {\n      const current = demand.get(sku) || 0;\n      demand.set(sku, current + qty);\n    }\n\n    // Check if all items are available\n    for (const [sku, qty] of demand.entries()) {\n      const available = inventory.get(sku) || 0;\n      if (available < qty) {\n        canShip = false;\n        break;\n      }\n    }\n\n    if (canShip) {\n      status = \"shipped\";\n      for (const [sku, qty] of demand.entries()) {\n        inventory.set(sku, inventory.get(sku) - qty);\n      }\n    } else {\n      // Calculate shortages\n      for (const [sku, qty] of demand.entries()) {\n        const available = inventory.get(sku) || 0;\n        if (available < qty) {\n          short[sku] = qty - available;\n        }\n      }\n    }\n\n    return {\n      id: order.id,\n      status: status,\n      short: short\n    };\n  };\n\n  // Process Rush first, then Normal\n  const queue = [...rushOrders, ...normalOrders];\n  \n  // We need to maintain the original order of the input for the results array\n  // The requirements say: \"return {results, remaining} ... for each order in original input order\"\n  // This means we need to map the results back to the original indices.\n  \n  const orderMap = new Map();\n  orders.forEach((_, index) => {\n    orderMap.set(index, null);\n  });\n\n  // To keep original order, we store results by original index\n  const finalResults = new Array(orders.length);\n\n  // Re-process with index tracking\n  const processedOrders = [];\n  // We need to process: Rush (in order of appearance) then Normal (in order of appearance)\n  const rushIdx = [];\n  const normalIdx = [];\n  orders.forEach((_, i) => {\n    if (orders[i].rush) rushIdx.push(i);\n    else normalIdx.push(i);\n  });\n\n  const processSequence = [...rushIdx, ...normalIdx];\n\n  for (const idx of processSequence) {\n    const order = orders[idx];\n    const demand = new Map();\n    for (const [sku, qty] of order.items) {\n      const current = demand.get(sku) || 0;\n      demand.set(sku, current + qty);\n    }\n\n    let canShip = true;\n    for (const [sku, qty] of demand.entries()) {\n      if ((inventory.get(sku) || 0) < qty) {\n        canShip = false;\n        break;\n      }\n    }\n\n    if (canShip) {\n      for (const [sku, qty] of demand.entries()) {\n        inventory.set(sku, (inventory.get(sku) || 0) - qty);\n      }\n      finalResults[idx] = { id: order.id, status: \"shipped\", short: {} };\n    } else {\n      const short = {};\n      for (const [sku, qty] of demand.entries()) {\n        const available = inventory.get(sku) || 0;\n        if (available < qty) {\n          short[sku] = qty - available;\n        }\n      }\n      finalResults[idx] = { id: order.id, status: \"waiting\", short: short };\n    }\n  }\n\n  // Prepare remaining\n  for (const sku of Object.keys(stock)) {\n    remaining[sku] = inventory.get(sku) || 0;\n  }\n  // Ensure all keys from stock are present even if not in inventory map (though they should be)\n  for (const sku in stock) {\n    if (remaining[sku] === undefined) remaining[sku] = 0;\n  }\n\n  return {\n    results: finalResults,\n    remaining: remaining\n  };\n}",
+      "role": "assistant"
+    },
+    "model": "gemma4:12b",
+    "prompt_eval_cached_count": 404,
+    "prompt_eval_count": 405,
+    "prompt_eval_duration": 10626,
+    "total_duration": 16841702000
+  },
+  "wall_ns": 16842239833
+}

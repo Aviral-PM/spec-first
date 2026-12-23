@@ -1,0 +1,41 @@
+{
+  "request": {
+    "messages": [
+      {
+        "content": "Implement the requested library function in modern JavaScript for Node.js. Reply only with complete source defining a synchronous function solve(input) that returns a JSON value. No imports, exports, I/O, globals outside standard ECMAScript, external packages, tests, Markdown or explanation. All inputs satisfy the stated preconditions. The caller handles JSON parsing and serialization.\n",
+        "role": "system"
+      },
+      {
+        "content": "Our on-call engineers need to turn noisy outage alerts into a shift report for the service desk without double-counting downtime. We'll send {window, gap, alerts}. The window is [start,end] and alerts is an array of [service,start,end]. All times are integer minutes with start included and end excluded. The window has positive length, but ignore zero-length or reversed alerts. Service IDs are case-sensitive nonempty ASCII alphanumeric strings. Gap is a nonnegative integer in minutes and all arithmetic is safe integer. Only count the part inside the window and drop empty intersections. Handle unsorted input, duplicates and overlaps. For each service, group outages into one incident whenever the quiet time between them is at most gap, including touching intervals. This can chain. Give us an array of {service,start,end,down} per incident. Use the first and last bounds of the clipped outages for the span, but down counts only minutes actually covered, once each, excluding all quiet gaps. Sort the whole report by start, then service in ASCII order, then end, all ascending. Don't do date conversion, validation or storage.\n",
+        "role": "user"
+      }
+    ],
+    "model": "gemma4:12b",
+    "options": {
+      "num_ctx": 8192,
+      "num_predict": 3072,
+      "seed": 111,
+      "temperature": 0.4
+    },
+    "stream": false,
+    "think": false
+  },
+  "response": {
+    "created_at": "2026-12-23T03:36:17.922158Z",
+    "done": true,
+    "done_reason": "stop",
+    "eval_count": 551,
+    "eval_duration": 8103383042,
+    "load_duration": 961125,
+    "message": {
+      "content": "function solve({ window, gap, alerts }) {\n  const [winStart, winEnd] = window;\n  const serviceMap = new Map();\n\n  for (const [service, start, end] of alerts) {\n    if (service === \"\" || start >= end) continue;\n    const s = Math.max(winStart, start);\n    const e = Math.min(winEnd, end);\n    if (s < e) {\n      if (!serviceMap.has(service)) serviceMap.set(service, []);\n      serviceMap.get(service).push([s, e]);\n    }\n  }\n\n  const result = [];\n\n  for (const [service, intervals] of serviceMap.entries()) {\n    const sorted = intervals.sort((a, b) => a[0] - b[0]);\n    const merged = [];\n    if (sorted.length === 0) continue;\n\n    let [currStart, currEnd] = sorted[0];\n    for (let i = 1; i < sorted.length; i++) {\n      const [nextStart, nextEnd] = sorted[i];\n      if (nextStart <= currEnd + gap) {\n        currEnd = Math.max(currEnd, nextEnd);\n      } else {\n        merged.push([currStart, currEnd]);\n        [currStart, currEnd] = [nextStart, nextEnd];\n      }\n    }\n    merged.push([currStart, currEnd]);\n\n    for (const [mStart, mEnd] of merged) {\n      let totalDown = 0;\n      for (const [s, e] of sorted) {\n        const overlapStart = Math.max(mStart, s);\n        const overlapEnd = Math.min(mEnd, e);\n        if (overlapStart < overlapEnd) {\n          totalDown += (overlapEnd - overlapStart);\n        }\n      }\n      result.push({\n        service,\n        start: mStart,\n        end: mEnd,\n        down: totalDown\n      });\n    }\n  }\n\n  result.sort((a, b) => {\n    if (a.start !== b.start) return a.start - b.start;\n    if (a.service !== b.service) return a.service < b.service ? -1 : 1;\n    return a.end - b.end;\n  });\n\n  return result;\n}",
+      "role": "assistant"
+    },
+    "model": "gemma4:12b",
+    "prompt_eval_cached_count": 321,
+    "prompt_eval_count": 325,
+    "prompt_eval_duration": 35855708,
+    "total_duration": 8142460500
+  },
+  "wall_ns": 8143155417
+}

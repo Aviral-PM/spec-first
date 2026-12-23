@@ -111,6 +111,8 @@ def main():
            for model, batches in runs.items() for label, rows in batches.items()])
     for model, batches in runs.items():
         details(model, batches["All 13"])
+    print("Reproduce these tables with `python3 -B compare.py` from the repo root. "
+          "See the [10-seed comparison plan](protocol.md).")
 
 
 if __name__ == "__main__":

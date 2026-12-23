@@ -1,0 +1,41 @@
+{
+  "request": {
+    "messages": [
+      {
+        "content": "Implement the requested library function in modern JavaScript for Node.js. Reply only with complete source defining a synchronous function solve(input) that returns a JSON value. No imports, exports, I/O, globals outside standard ECMAScript, external packages, tests, Markdown or explanation. All inputs satisfy the stated preconditions. The caller handles JSON parsing and serialization.\n",
+        "role": "system"
+      },
+      {
+        "content": "I run a shop and want the packers to know which orders we can ship without overselling. Build a reservation function for our packing screen. Input is {stock, orders}, with stock a map of SKU to available units and orders an array of {id, rush, items}. Each item is [sku, quantity]. Rush is boolean. Try rush orders first and keep arrival order within each tier, but please give us the results in the original input order. Reserve each order in full or leave the stock alone and keep trying later orders. We sometimes get the same SKU on several lines so count them together. Missing SKUs have zero units. Return {results, remaining} with one {id, status, short} per order. Use \"shipped\" with an empty short object for success or \"waiting\" with a map of just the missing quantities per SKU at that turn, including every deficit. Remaining should have exactly the original stock keys even if exhausted. An empty order ships. IDs and SKU names are nonempty case-sensitive ASCII alphanumeric strings, order IDs unique, quantities positive integers, stock nonnegative integers, totals safe integers. No restocks, persistence or input validation.\n",
+        "role": "user"
+      }
+    ],
+    "model": "gemma4:12b",
+    "options": {
+      "num_ctx": 8192,
+      "num_predict": 3072,
+      "seed": 114,
+      "temperature": 0.4
+    },
+    "stream": false,
+    "think": false
+  },
+  "response": {
+    "created_at": "2026-12-23T03:38:02.133721Z",
+    "done": true,
+    "done_reason": "stop",
+    "eval_count": 500,
+    "eval_duration": 8050745083,
+    "load_duration": 332167,
+    "message": {
+      "content": "function solve({stock, orders}) {\n  const results = [];\n  const remaining = { ...stock };\n  const orderData = orders.map(o => ({\n    ...o,\n    itemsMap: o.items.reduce((acc, [sku, qty]) => {\n      acc[sku] = (acc[sku] || 0) + qty;\n      return acc;\n    }, {}),\n    totalItems: o.items.reduce((sum, [_, qty]) => sum + qty, 0)\n  }));\n\n  const sortedIndices = [...Array(orders.length).keys()].sort((a, b) => {\n    const a_obj = orderData[a];\n    const b_obj = orderData[b];\n    if (a_obj.rush !== b_obj.rush) {\n      return a_obj.rush ? -1 : 1;\n    }\n    return a - b;\n  });\n\n  const statusMap = new Map();\n\n  for (const idx of sortedIndices) {\n    const order = orderData[idx];\n    if (order.totalItems === 0) {\n      statusMap.set(order.id, { status: \"shipped\", short: {} });\n      continue;\n    }\n\n    let canFill = true;\n    const missing = {};\n    for (const [sku, qty] of Object.entries(order.itemsMap)) {\n      const available = remaining[sku] || 0;\n      if (available < qty) {\n        canFill = false;\n        missing[sku] = qty - available;\n      }\n    }\n\n    if (canFill) {\n      for (const [sku, qty] of Object.entries(order.itemsMap)) {\n        remaining[sku] -= qty;\n      }\n      statusMap.set(order.id, { status: \"shipped\", short: {} });\n    } else {\n      statusMap.set(order.id, { status: \"waiting\", short: missing });\n    }\n  }\n\n  const finalResults = orders.map(o => statusMap.get(o.id));\n\n  return {\n    results: finalResults,\n    remaining: remaining\n  };\n}",
+      "role": "assistant"
+    },
+    "model": "gemma4:12b",
+    "prompt_eval_cached_count": 325,
+    "prompt_eval_count": 326,
+    "prompt_eval_duration": 7417,
+    "total_duration": 8052868334
+  },
+  "wall_ns": 8053447875
+}

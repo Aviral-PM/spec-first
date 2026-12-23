@@ -1,0 +1,41 @@
+{
+  "request": {
+    "messages": [
+      {
+        "content": "Implement the requested library function in modern JavaScript for Node.js. Reply only with complete source defining a synchronous function solve(input) that returns a JSON value. No imports, exports, I/O, globals outside standard ECMAScript, external packages, tests, Markdown or explanation. All inputs satisfy the stated preconditions. The caller handles JSON parsing and serialization.\n",
+        "role": "system"
+      },
+      {
+        "content": "# Shift outage report\n\n## Problem\nTurn noisy outage alerts into incidents for a shift without double-counting downtime.\n\n## Users\nOn-call engineers supply alerts. The service desk reads the report.\n\n## Requirements and acceptance criteria\n1. Accept {window, gap, alerts}. Window is [start,end] with positive length. Alerts is an array of [service,start,end]. Service IDs are case-sensitive nonempty ASCII alphanumeric strings. Gap is a nonnegative integer in minutes. Times are integer minutes and arithmetic is safe integer.\n   - Acceptance: count only the intersection of each alert with the window. Include start and exclude end.\n2. Group outages by service.\n   - Acceptance: two consecutive periods of downtime belong to the same incident if the quiet time between them is at most gap. This applies across a chain of periods.\n3. Report incident span and downtime.\n   - Acceptance: return one {service,start,end,down} per incident in an array. Start and end are the first and last clipped bounds. Down counts each covered minute once and excludes all quiet time within the span.\n4. Order the combined report.\n   - Acceptance: sort ascending by start, then ASCII service ID, then end.\n\n## Edge cases\nIgnore reversed and zero-length alerts and empty intersections. Unsorted alerts, duplicates and overlaps must preserve the same coverage. Touching periods belong together even at gap zero.\n\n## Out of scope\nDate conversion, input validation and storage.\n",
+        "role": "user"
+      }
+    ],
+    "model": "gemma4:12b",
+    "options": {
+      "num_ctx": 8192,
+      "num_predict": 3072,
+      "seed": 111,
+      "temperature": 0.4
+    },
+    "stream": false,
+    "think": false
+  },
+  "response": {
+    "created_at": "2026-12-23T03:36:34.063446Z",
+    "done": true,
+    "done_reason": "stop",
+    "eval_count": 989,
+    "eval_duration": 16097345166,
+    "load_duration": 3245750,
+    "message": {
+      "content": "function solve(input) {\n  const { window, gap, alerts } = input;\n  const [winStart, winEnd] = window;\n  const serviceMap = new Map();\n\n  for (const [service, start, end] of alerts) {\n    if (start >= end) continue;\n    const s = Math.max(winStart, start);\n    const e = Math.min(winEnd, end);\n    if (s >= e) continue;\n\n    if (!serviceMap.has(service)) serviceMap.set(service, []);\n    serviceMap.get(service).push([s, e]);\n  }\n\n  const results = [];\n\n  for (const [service, periods] of serviceMap.entries()) {\n    // Sort by start, then end\n    periods.sort((a, b) => a[0] - b[0] || a[1] - b[1]);\n\n    const merged = [];\n    if (periods.length > 0) {\n      let [currStart, currEnd] = periods[0];\n      for (let i = 1; i < periods.length; i++) {\n        const [nextStart, nextEnd] = periods[i];\n        if (nextStart <= currEnd) {\n          currEnd = Math.max(currEnd, nextEnd);\n        } else {\n          merged.push([currStart, currEnd]);\n          [currStart, currEnd] = [nextStart, nextEnd];\n        }\n      }\n      merged.push([currStart, currEnd]);\n    }\n\n    const incidents = [];\n    for (let i = 0; i < merged.length; i++) {\n      let [groupStart, groupEnd] = merged[i];\n      let j = i + 1;\n      while (j < merged.length && merged[j][0] - groupEnd <= gap) {\n        groupEnd = Math.max(groupEnd, merged[j][1]);\n        j++;\n      }\n      \n      let downTime = 0;\n      for (let k = i; k < j; k++) {\n        downTime += (merged[k][1] - merged[k][0]);\n      }\n\n      incidents.push({\n        service,\n        start: groupStart,\n        end: groupEnd,\n        down: downTime\n      });\n      \n      if (j > i + 1) {\n        // This is a logic check: the loop will naturally skip \n        // processed items because we only care about the final grouping.\n        // However, to avoid re-processing, we need to ensure the outer \n        // loop doesn't re-process. But since we need to group, \n        // we'll just process the merged list once.\n      }\n    }\n\n    // Re-calculating incidents correctly to avoid overlapping logic\n    const finalIncidents = [];\n    let ptr = 0;\n    while (ptr < merged.length) {\n      let [s, e] = merged[ptr];\n      let lastEnd = e;\n      let currentGroup = [ptr];\n      \n      for (let k = ptr + 1; k < merged.length; k++) {\n        if (merged[k][0] - lastEnd <= gap) {\n          lastEnd = Math.max(lastEnd, merged[k][1]);\n          currentGroup.push(k);\n        } else {\n          break;\n        }\n      }\n      \n      let totalDown = 0;\n      for (const idx of currentGroup) {\n        totalDown += (merged[idx][1] - merged[idx][0]);\n      }\n      \n      finalIncidents.push({\n        service,\n        start: merged[currentGroup[0]][0],\n        end: lastEnd,\n        down: totalDown\n      });\n      \n      ptr = currentGroup[currentGroup.length - 1] + 1;\n    }\n\n    results.push(...finalIncidents);\n  }\n\n  results.sort((a, b) => {\n    if (a.start !== b.start) return a.start - b.start;\n    if (a.service !== b.service) return a.service < b.service ? -1 : 1;\n    return a.end - b.end;\n  });\n\n  return results;\n}",
+      "role": "assistant"
+    },
+    "model": "gemma4:12b",
+    "prompt_eval_cached_count": 395,
+    "prompt_eval_count": 399,
+    "prompt_eval_duration": 36713749,
+    "total_duration": 16138956625
+  },
+  "wall_ns": 16139527167
+}

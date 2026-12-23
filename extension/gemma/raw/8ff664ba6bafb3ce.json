@@ -1,0 +1,41 @@
+{
+  "request": {
+    "messages": [
+      {
+        "content": "Implement the requested library function in modern JavaScript for Node.js. Reply only with complete source defining a synchronous function solve(input) that returns a JSON value. No imports, exports, I/O, globals outside standard ECMAScript, external packages, tests, Markdown or explanation. All inputs satisfy the stated preconditions. The caller handles JSON parsing and serialization.\n",
+        "role": "system"
+      },
+      {
+        "content": "I run a shop and want the packers to know which orders we can ship without overselling. Build a reservation function for our packing screen. Input is {stock, orders}, with stock a map of SKU to available units and orders an array of {id, rush, items}. Each item is [sku, quantity]. Rush is boolean. Try rush orders first and keep arrival order within each tier, but please give us the results in the original input order. Reserve each order in full or leave the stock alone and keep trying later orders. We sometimes get the same SKU on several lines so count them together. Missing SKUs have zero units. Return {results, remaining} with one {id, status, short} per order. Use \"shipped\" with an empty short object for success or \"waiting\" with a map of just the missing quantities per SKU at that turn, including every deficit. Remaining should have exactly the original stock keys even if exhausted. An empty order ships. IDs and SKU names are nonempty case-sensitive ASCII alphanumeric strings, order IDs unique, quantities positive integers, stock nonnegative integers, totals safe integers. No restocks, persistence or input validation.\n",
+        "role": "user"
+      }
+    ],
+    "model": "gemma4:12b",
+    "options": {
+      "num_ctx": 8192,
+      "num_predict": 3072,
+      "seed": 112,
+      "temperature": 0.4
+    },
+    "stream": false,
+    "think": false
+  },
+  "response": {
+    "created_at": "2026-12-23T03:36:41.706818Z",
+    "done": true,
+    "done_reason": "stop",
+    "eval_count": 540,
+    "eval_duration": 7602677458,
+    "load_duration": 1419375,
+    "message": {
+      "content": "function solve({stock, orders}) {\n  const remaining = { ...stock };\n  const results = [];\n  const orderMap = new Map();\n\n  // Pre-process orders to group items by SKU\n  orders.forEach(order => {\n    const totals = {};\n    order.items.forEach(([sku, qty]) => {\n      totals[sku] = (totals[sku] || 0) + qty;\n    });\n    orderMap.set(order.id, {\n      rush: order.rush,\n      items: totals,\n      originalIndex: results.length\n    });\n  });\n\n  // Sort orders: Rush first, then by original appearance\n  const sortedOrderIds = Array.from(orderMap.keys()).sort((a, b) => {\n    const orderA = orderMap.get(a);\n    const orderB = orderMap.get(b);\n    if (orderA.rush !== orderB.rush) {\n      return orderA.rush ? -1 : 1;\n    }\n    return orderA.originalIndex - orderB.originalIndex;\n  });\n\n  const statusMap = new Map();\n\n  // Process sorted orders\n  for (const id of sortedOrderIds) {\n    const order = orderMap.get(id);\n    let canShip = true;\n    const missing = {};\n\n    for (const [sku, qty] of Object.entries(order.items)) {\n      const available = remaining[sku] || 0;\n      if (available < qty) {\n        canShip = false;\n        missing[sku] = qty - available;\n      }\n    }\n\n    if (canShip) {\n      for (const [sku, qty] of Object.entries(order.items)) {\n        remaining[sku] -= qty;\n      }\n      statusMap.set(id, { status: \"shipped\", short: {} });\n    } else {\n      statusMap.set(id, { status: \"waiting\", short: missing });\n    }\n  }\n\n  // Map back to original order list\n  const finalResults = orders.map(order => ({\n    id: order.id,\n    status: statusMap.get(order.id).status,\n    short: statusMap.get(order.id).short\n  }));\n\n  return {\n    results: finalResults,\n    remaining: remaining\n  };\n}",
+      "role": "assistant"
+    },
+    "model": "gemma4:12b",
+    "prompt_eval_cached_count": 322,
+    "prompt_eval_count": 326,
+    "prompt_eval_duration": 35779917,
+    "total_duration": 7641120083
+  },
+  "wall_ns": 7641732750
+}

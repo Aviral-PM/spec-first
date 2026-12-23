@@ -1,0 +1,41 @@
+{
+  "request": {
+    "messages": [
+      {
+        "content": "Implement the requested library function in modern JavaScript for Node.js. Reply only with complete source defining a synchronous function solve(input) that returns a JSON value. No imports, exports, I/O, globals outside standard ECMAScript, external packages, tests, Markdown or explanation. All inputs satisfy the stated preconditions. The caller handles JSON parsing and serialization.\n",
+        "role": "system"
+      },
+      {
+        "content": "# Shift outage report\n\n## Problem\nTurn noisy outage alerts into incidents for a shift without double-counting downtime.\n\n## Users\nOn-call engineers supply alerts. The service desk reads the report.\n\n## Requirements and acceptance criteria\n1. Accept {window, gap, alerts}. Window is [start,end] with positive length. Alerts is an array of [service,start,end]. Service IDs are case-sensitive nonempty ASCII alphanumeric strings. Gap is a nonnegative integer in minutes. Times are integer minutes and arithmetic is safe integer.\n   - Acceptance: count only the intersection of each alert with the window. Include start and exclude end.\n2. Group outages by service.\n   - Acceptance: two consecutive periods of downtime belong to the same incident if the quiet time between them is at most gap. This applies across a chain of periods.\n3. Report incident span and downtime.\n   - Acceptance: return one {service,start,end,down} per incident in an array. Start and end are the first and last clipped bounds. Down counts each covered minute once and excludes all quiet time within the span.\n4. Order the combined report.\n   - Acceptance: sort ascending by start, then ASCII service ID, then end.\n\n## Edge cases\nIgnore reversed and zero-length alerts and empty intersections. Unsorted alerts, duplicates and overlaps must preserve the same coverage. Touching periods belong together even at gap zero.\n\n## Out of scope\nDate conversion, input validation and storage.\n",
+        "role": "user"
+      }
+    ],
+    "model": "qwen3.5:9b",
+    "options": {
+      "num_ctx": 8192,
+      "num_predict": 3072,
+      "seed": 112,
+      "temperature": 0.4
+    },
+    "stream": false,
+    "think": false
+  },
+  "response": {
+    "created_at": "2026-12-23T03:27:17.517199Z",
+    "done": true,
+    "done_reason": "stop",
+    "eval_count": 510,
+    "eval_duration": 7731194333,
+    "load_duration": 3302208,
+    "message": {
+      "content": "function solve(input) {\n  const { window: [winStart, winEnd], gap, alerts } = input;\n  \n  if (winStart >= winEnd || gap < 0) return [];\n  \n  let incidents = [];\n  \n  for (const alert of alerts) {\n    if (!Array.isArray(alert) || alert.length !== 3) continue;\n    const [service, alertStart, alertEnd] = alert;\n    \n    if (typeof service !== 'string' || !service) continue;\n    if (alertStart >= alertEnd) continue;\n    \n    let clipStart = Math.max(winStart, alertStart);\n    let clipEnd = Math.min(winEnd, alertEnd);\n    \n    if (clipStart >= clipEnd) continue;\n    \n    incidents.push({ service, start: clipStart, end: clipEnd });\n  }\n  \n  incidents.sort((a, b) => {\n    if (a.start !== b.start) return a.start - b.start;\n    if (a.service !== b.service) return a.service < b.service ? -1 : 1;\n    return a.end - b.end;\n  });\n  \n  let result = [];\n  let currentIncident = null;\n  \n  for (const inc of incidents) {\n    if (!currentIncident) {\n      currentIncident = { service: inc.service, start: inc.start, end: inc.end, down: 0 };\n    } else if (inc.service === currentIncident.service && inc.start <= currentIncident.end + gap) {\n      if (inc.start > currentIncident.end) {\n        currentIncident.down += inc.start - currentIncident.end;\n      }\n      currentIncident.end = Math.max(currentIncident.end, inc.end);\n    } else {\n      result.push({ service: currentIncident.service, start: currentIncident.start, end: currentIncident.end, down: currentIncident.down });\n      currentIncident = { service: inc.service, start: inc.start, end: inc.end, down: 0 };\n    }\n  }\n  \n  if (currentIncident) {\n    result.push({ service: currentIncident.service, start: currentIncident.start, end: currentIncident.end, down: currentIncident.down });\n  }\n  \n  return result;\n}",
+      "role": "assistant"
+    },
+    "model": "qwen3.5:9b",
+    "prompt_eval_cached_count": 395,
+    "prompt_eval_count": 396,
+    "prompt_eval_duration": 9292,
+    "total_duration": 7735728916
+  },
+  "wall_ns": 7736287459
+}

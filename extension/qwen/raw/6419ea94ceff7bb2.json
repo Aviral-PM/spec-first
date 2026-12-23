@@ -1,0 +1,41 @@
+{
+  "request": {
+    "messages": [
+      {
+        "content": "Implement the requested library function in modern JavaScript for Node.js. Reply only with complete source defining a synchronous function solve(input) that returns a JSON value. No imports, exports, I/O, globals outside standard ECMAScript, external packages, tests, Markdown or explanation. All inputs satisfy the stated preconditions. The caller handles JSON parsing and serialization.\n",
+        "role": "system"
+      },
+      {
+        "content": "I run a shop and want the packers to know which orders we can ship without overselling. Build a reservation function for our packing screen. Input is {stock, orders}, with stock a map of SKU to available units and orders an array of {id, rush, items}. Each item is [sku, quantity]. Rush is boolean. Try rush orders first and keep arrival order within each tier, but please give us the results in the original input order. Reserve each order in full or leave the stock alone and keep trying later orders. We sometimes get the same SKU on several lines so count them together. Missing SKUs have zero units. Return {results, remaining} with one {id, status, short} per order. Use \"shipped\" with an empty short object for success or \"waiting\" with a map of just the missing quantities per SKU at that turn, including every deficit. Remaining should have exactly the original stock keys even if exhausted. An empty order ships. IDs and SKU names are nonempty case-sensitive ASCII alphanumeric strings, order IDs unique, quantities positive integers, stock nonnegative integers, totals safe integers. No restocks, persistence or input validation.\n",
+        "role": "user"
+      }
+    ],
+    "model": "qwen3.5:9b",
+    "options": {
+      "num_ctx": 8192,
+      "num_predict": 3072,
+      "seed": 115,
+      "temperature": 0.4
+    },
+    "stream": false,
+    "think": false
+  },
+  "response": {
+    "created_at": "2026-12-23T03:29:42.872628Z",
+    "done": true,
+    "done_reason": "stop",
+    "eval_count": 1035,
+    "eval_duration": 15507684625,
+    "load_duration": 382167,
+    "message": {
+      "content": "function solve(input) {\n  const { stock: initialStock, orders } = input;\n  \n  // Create a mutable copy of the stock map\n  const currentStock = {};\n  for (const sku in initialStock) {\n    currentStock[sku] = initialStock[sku];\n  }\n\n  // Separate orders into rush and non-rush while preserving original order\n  // We need to process rush first, then non-rush, but output results in original input order.\n  // To do this, we can collect the results for each tier and then merge them back.\n  \n  const rushOrders = [];\n  const normalOrders = [];\n  \n  orders.forEach(order => {\n    if (order.rush) {\n      rushOrders.push(order);\n    } else {\n      normalOrders.push(order);\n    }\n  });\n\n  // Helper to calculate total quantity needed for an order\n  function getOrderQuantity(order) {\n    let totalQty = 0;\n    for (const item of order.items) {\n      totalQty += item[1];\n    }\n    return totalQty;\n  }\n\n  // Helper to check if an order can be fulfilled given current stock\n  function canFulfill(order, currentStockMap) {\n    for (const item of order.items) {\n      const [sku, qty] = item;\n      if (!currentStockMap[sku]) return false;\n      if (currentStockMap[sku] < qty) return false;\n    }\n    return true;\n  }\n\n  // Helper to fulfill an order and update stock\n  function fulfillOrder(order, currentStockMap) {\n    const short = {};\n    for (const item of order.items) {\n      const [sku, qty] = item;\n      if (!currentStockMap[sku]) {\n        short[sku] = qty;\n      } else {\n        const available = currentStockMap[sku];\n        if (available < qty) {\n          short[sku] = qty - available;\n        }\n        // If we have enough, we just take it (no deficit recorded for this SKU in 'short')\n        // But wait, the requirement says: \"including every deficit\". \n        // If we have enough, there is no deficit. So we only record if short.\n        currentStockMap[sku] -= qty;\n      }\n    }\n    return short;\n  }\n\n  // Process Rush Orders\n  const rushResults = [];\n  for (const order of rushOrders) {\n    const result = { id: order.id, status: 'waiting', short: {} };\n    if (canFulfill(order, currentStock)) {\n      fulfillOrder(order, currentStock);\n      result.status = 'shipped';\n      result.short = {};\n    } else {\n      // Calculate specific deficits\n      const short = {};\n      for (const item of order.items) {\n        const [sku, qty] = item;\n        if (!currentStock[sku]) {\n          short[sku] = qty;\n        } else if (currentStock[sku] < qty) {\n          short[sku] = qty - currentStock[sku];\n        }\n      }\n      result.short = short;\n    }\n    rushResults.push(result);\n  }\n\n  // Process Normal Orders\n  const normalResults = [];\n  for (const order of normalOrders) {\n    const result = { id: order.id, status: 'waiting', short: {} };\n    if (canFulfill(order, currentStock)) {\n      fulfillOrder(order, currentStock);\n      result.status = 'shipped';\n      result.short = {};\n    } else {\n      const short = {};\n      for (const item of order.items) {\n        const [sku, qty] = item;\n        if (!currentStock[sku]) {\n          short[sku] = qty;\n        } else if (currentStock[sku] < qty) {\n          short[sku] = qty - currentStock[sku];\n        }\n      }\n      result.short = short;\n    }\n    normalResults.push(result);\n  }\n\n  // Merge results back into original input order\n  const results = [];\n  orders.forEach(order => {\n    if (order.rush) {\n      results.push(rushResults.find(r => r.id === order.id));\n    } else {\n      results.push(normalResults.find(r => r.id === order.id));\n    }\n  });\n\n  // Prepare remaining stock ensuring all original keys are present\n  const remaining = {};\n  for (const sku in initialStock) {\n    remaining[sku] = currentStock[sku];\n  }\n\n  return { results, remaining };\n}",
+      "role": "assistant"
+    },
+    "model": "qwen3.5:9b",
+    "prompt_eval_cached_count": 324,
+    "prompt_eval_count": 325,
+    "prompt_eval_duration": 5709,
+    "total_duration": 15509241625
+  },
+  "wall_ns": 15510133584
+}

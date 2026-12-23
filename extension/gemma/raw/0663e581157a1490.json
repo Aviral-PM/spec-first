@@ -1,0 +1,41 @@
+{
+  "request": {
+    "messages": [
+      {
+        "content": "Implement the requested library function in modern JavaScript for Node.js. Reply only with complete source defining a synchronous function solve(input) that returns a JSON value. No imports, exports, I/O, globals outside standard ECMAScript, external packages, tests, Markdown or explanation. All inputs satisfy the stated preconditions. The caller handles JSON parsing and serialization.\n",
+        "role": "system"
+      },
+      {
+        "content": "# Shift outage report\n\n## Problem\nTurn noisy outage alerts into incidents for a shift without double-counting downtime.\n\n## Users\nOn-call engineers supply alerts. The service desk reads the report.\n\n## Requirements and acceptance criteria\n1. Accept {window, gap, alerts}. Window is [start,end] with positive length. Alerts is an array of [service,start,end]. Service IDs are case-sensitive nonempty ASCII alphanumeric strings. Gap is a nonnegative integer in minutes. Times are integer minutes and arithmetic is safe integer.\n   - Acceptance: count only the intersection of each alert with the window. Include start and exclude end.\n2. Group outages by service.\n   - Acceptance: two consecutive periods of downtime belong to the same incident if the quiet time between them is at most gap. This applies across a chain of periods.\n3. Report incident span and downtime.\n   - Acceptance: return one {service,start,end,down} per incident in an array. Start and end are the first and last clipped bounds. Down counts each covered minute once and excludes all quiet time within the span.\n4. Order the combined report.\n   - Acceptance: sort ascending by start, then ASCII service ID, then end.\n\n## Edge cases\nIgnore reversed and zero-length alerts and empty intersections. Unsorted alerts, duplicates and overlaps must preserve the same coverage. Touching periods belong together even at gap zero.\n\n## Out of scope\nDate conversion, input validation and storage.\n",
+        "role": "user"
+      }
+    ],
+    "model": "gemma4:12b",
+    "options": {
+      "num_ctx": 8192,
+      "num_predict": 3072,
+      "seed": 112,
+      "temperature": 0.4
+    },
+    "stream": false,
+    "think": false
+  },
+  "response": {
+    "created_at": "2026-12-23T03:36:58.715202Z",
+    "done": true,
+    "done_reason": "stop",
+    "eval_count": 661,
+    "eval_duration": 9578533125,
+    "load_duration": 3062917,
+    "message": {
+      "content": "function solve(input) {\n  const { window, gap, alerts } = input;\n  const [winStart, winEnd] = window;\n  const results = [];\n\n  const grouped = {};\n  for (const [service, start, end] of alerts) {\n    if (start >= end) continue;\n    const s = Math.max(start, winStart);\n    const e = Math.min(end, winEnd);\n    if (s >= e) continue;\n\n    if (!grouped[service]) grouped[service] = [];\n    grouped[service].push([s, e]);\n  }\n\n  for (const service in grouped) {\n    const rawIntervals = grouped[service];\n    // Sort by start time\n    rawIntervals.sort((a, b) => a[0] - b[0] || a[1] - b[1]);\n\n    // Merge overlapping or touching intervals first\n    const merged = [];\n    if (rawIntervals.length > 0) {\n      let [currS, currE] = rawIntervals[0];\n      for (let i = 1; i < rawIntervals.length; i++) {\n        const [nextS, nextE] = rawIntervals[i];\n        if (nextS <= currE) {\n          currE = Math.max(currE, nextE);\n        } else {\n          merged.push([currS, currE]);\n          [currS, currE] = [nextS, nextE];\n        }\n      }\n      merged.push([currS, currE]);\n    }\n\n    // Group by gap\n    const incidents = [];\n    for (let i = 0; i < merged.length; i++) {\n      let [s, e] = merged[i];\n      let j = i + 1;\n      while (j < merged.length && merged[j][0] - e <= gap) {\n        const [nextS, nextE] = merged[j];\n        e = Math.max(e, nextE);\n        j++;\n      }\n      \n      let totalDown = 0;\n      for (let k = i; k < j; k++) {\n        totalDown += (merged[k][1] - merged[k][0]);\n      }\n\n      incidents.push({\n        service,\n        start: s,\n        end: e,\n        down: totalDown\n      });\n      \n      i = j - 1;\n    }\n    results.push(...incidents);\n  }\n\n  results.sort((a, b) => {\n    if (a.start !== b.start) return a.start - b.start;\n    if (a.service !== b.service) return a.service < b.service ? -1 : 1;\n    return a.end - b.end;\n  });\n\n  return results;\n}",
+      "role": "assistant"
+    },
+    "model": "gemma4:12b",
+    "prompt_eval_cached_count": 398,
+    "prompt_eval_count": 399,
+    "prompt_eval_duration": 9374,
+    "total_duration": 9582978542
+  },
+  "wall_ns": 9583574667
+}

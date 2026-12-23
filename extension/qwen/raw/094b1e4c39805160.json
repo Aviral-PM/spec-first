@@ -1,0 +1,41 @@
+{
+  "request": {
+    "messages": [
+      {
+        "content": "Implement the requested library function in modern JavaScript for Node.js. Reply only with complete source defining a synchronous function solve(input) that returns a JSON value. No imports, exports, I/O, globals outside standard ECMAScript, external packages, tests, Markdown or explanation. All inputs satisfy the stated preconditions. The caller handles JSON parsing and serialization.\n",
+        "role": "system"
+      },
+      {
+        "content": "# Shift outage report\n\n## Problem\nTurn noisy outage alerts into incidents for a shift without double-counting downtime.\n\n## Users\nOn-call engineers supply alerts. The service desk reads the report.\n\n## Requirements and acceptance criteria\n1. Accept {window, gap, alerts}. Window is [start,end] with positive length. Alerts is an array of [service,start,end]. Service IDs are case-sensitive nonempty ASCII alphanumeric strings. Gap is a nonnegative integer in minutes. Times are integer minutes and arithmetic is safe integer.\n   - Acceptance: count only the intersection of each alert with the window. Include start and exclude end.\n2. Group outages by service.\n   - Acceptance: two consecutive periods of downtime belong to the same incident if the quiet time between them is at most gap. This applies across a chain of periods.\n3. Report incident span and downtime.\n   - Acceptance: return one {service,start,end,down} per incident in an array. Start and end are the first and last clipped bounds. Down counts each covered minute once and excludes all quiet time within the span.\n4. Order the combined report.\n   - Acceptance: sort ascending by start, then ASCII service ID, then end.\n\n## Edge cases\nIgnore reversed and zero-length alerts and empty intersections. Unsorted alerts, duplicates and overlaps must preserve the same coverage. Touching periods belong together even at gap zero.\n\n## Out of scope\nDate conversion, input validation and storage.\n",
+        "role": "user"
+      }
+    ],
+    "model": "qwen3.5:9b",
+    "options": {
+      "num_ctx": 8192,
+      "num_predict": 3072,
+      "seed": 111,
+      "temperature": 0.4
+    },
+    "stream": false,
+    "think": false
+  },
+  "response": {
+    "created_at": "2026-12-23T03:26:50.011469Z",
+    "done": true,
+    "done_reason": "stop",
+    "eval_count": 955,
+    "eval_duration": 14352560542,
+    "load_duration": 634333,
+    "message": {
+      "content": "function solve(input) {\n  const { window: [winStart, winEnd], gap, alerts } = input;\n  \n  if (winStart >= winEnd) return [];\n  \n  // Filter alerts that have a non-empty intersection with the window\n  // Intersection is [max(alertStart, winStart), min(alertEnd, winEnd)]\n  // Valid only if start < end\n  const clippedAlerts = alerts.filter(a => {\n    const alertStart = a[1];\n    const alertEnd = a[2];\n    \n    // Ignore reversed or zero-length alerts first\n    if (alertStart >= alertEnd) return false;\n    \n    const intersectStart = Math.max(alertStart, winStart);\n    const intersectEnd = Math.min(alertEnd, winEnd);\n    \n    return intersectStart < intersectEnd;\n  });\n\n  // Sort clipped alerts by start time, then by service ID (ASCII order)\n  clippedAlerts.sort((a, b) => {\n    if (a[1] !== b[1]) return a[1] - b[1];\n    return a[0].localeCompare(b[0]);\n  });\n\n  const incidents = [];\n  let currentService = null;\n  let currentStart = null;\n  let currentEnd = null;\n  \n  // Helper to add the current incident if it exists\n  const finalizeIncident = () => {\n    if (currentService !== null) {\n      // Calculate downtime: total span minus quiet time\n      const span = currentEnd - currentStart;\n      let quietTime = 0;\n      \n      for (let i = 1; i < clippedAlerts.length; i++) {\n        const prevEnd = clippedAlerts[i-1][2];\n        const currStart = clippedAlerts[i][1];\n        \n        if (prevEnd < currStart) {\n          quietTime += (currStart - prevEnd);\n        }\n      }\n      \n      // Actually, we need to calculate quiet time relative to the incident span [currentStart, currentEnd]\n      // The quiet time is the sum of gaps between alert intervals within this incident group.\n      // But wait, the definition says \"Down counts each covered minute once and excludes all quiet time within the span.\"\n      // So Down = (currentEnd - currentStart) - totalQuietTime\n      \n      let totalQuietTime = 0;\n      for (let i = 1; i < clippedAlerts.length; i++) {\n        const prevEnd = clippedAlerts[i-1][2];\n        const currStart = clippedAlerts[i][1];\n        \n        if (prevEnd < currStart) {\n          totalQuietTime += (currStart - prevEnd);\n        }\n      }\n      \n      incidents.push({\n        service: currentService,\n        start: currentStart,\n        end: currentEnd,\n        down: span - totalQuietTime\n      });\n    }\n  };\n\n  for (let i = 0; i < clippedAlerts.length; i++) {\n    const [service, alertStart, alertEnd] = clippedAlerts[i];\n    \n    if (currentService === null) {\n      currentService = service;\n      currentStart = alertStart;\n      currentEnd = alertEnd;\n    } else {\n      // Check if this alert connects to the previous one within the gap\n      const prevEnd = clippedAlerts[i-1][2];\n      \n      if (alertStart - prevEnd <= gap) {\n        // Merge: extend the end time\n        currentEnd = Math.max(currentEnd, alertEnd);\n      } else {\n        // Gap is too large, finalize current incident and start a new one\n        finalizeIncident();\n        currentService = service;\n        currentStart = alertStart;\n        currentEnd = alertEnd;\n      }\n    }\n  }\n  \n  // Don't forget the last incident\n  if (currentService !== null) {\n    finalizeIncident();\n  }\n\n  // Final sort: ascending by start, then ASCII service ID, then end\n  incidents.sort((a, b) => {\n    if (a.start !== b.start) return a.start - b.start;\n    if (a.service !== b.service) return a.service.localeCompare(b.service);\n    return a.end - b.end;\n  });\n\n  return incidents;\n}",
+      "role": "assistant"
+    },
+    "model": "qwen3.5:9b",
+    "prompt_eval_cached_count": 391,
+    "prompt_eval_count": 396,
+    "prompt_eval_duration": 26935792,
+    "total_duration": 14382248125
+  },
+  "wall_ns": 14382895416
+}

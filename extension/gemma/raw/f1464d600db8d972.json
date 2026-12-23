@@ -1,0 +1,41 @@
+{
+  "request": {
+    "messages": [
+      {
+        "content": "Implement the requested library function in modern JavaScript for Node.js. Reply only with complete source defining a synchronous function solve(input) that returns a JSON value. No imports, exports, I/O, globals outside standard ECMAScript, external packages, tests, Markdown or explanation. All inputs satisfy the stated preconditions. The caller handles JSON parsing and serialization.\n",
+        "role": "system"
+      },
+      {
+        "content": "Our on-call engineers need to turn noisy outage alerts into a shift report for the service desk without double-counting downtime. We'll send {window, gap, alerts}. The window is [start,end] and alerts is an array of [service,start,end]. All times are integer minutes with start included and end excluded. The window has positive length, but ignore zero-length or reversed alerts. Service IDs are case-sensitive nonempty ASCII alphanumeric strings. Gap is a nonnegative integer in minutes and all arithmetic is safe integer. Only count the part inside the window and drop empty intersections. Handle unsorted input, duplicates and overlaps. For each service, group outages into one incident whenever the quiet time between them is at most gap, including touching intervals. This can chain. Give us an array of {service,start,end,down} per incident. Use the first and last bounds of the clipped outages for the span, but down counts only minutes actually covered, once each, excluding all quiet gaps. Sort the whole report by start, then service in ASCII order, then end, all ascending. Don't do date conversion, validation or storage.\n",
+        "role": "user"
+      }
+    ],
+    "model": "gemma4:12b",
+    "options": {
+      "num_ctx": 8192,
+      "num_predict": 3072,
+      "seed": 112,
+      "temperature": 0.4
+    },
+    "stream": false,
+    "think": false
+  },
+  "response": {
+    "created_at": "2026-12-23T03:37:14.779637Z",
+    "done": true,
+    "done_reason": "stop",
+    "eval_count": 905,
+    "eval_duration": 16061162375,
+    "load_duration": 311125,
+    "message": {
+      "content": "function solve({ window, gap, alerts }) {\n  const [winStart, winEnd] = window;\n  const serviceMap = new Map();\n\n  for (const [service, start, end] of alerts) {\n    if (service === \"\" || start >= end) continue;\n\n    const actualStart = Math.max(winStart, start);\n    const actualEnd = Math.min(winEnd, end);\n\n    if (actualStart < actualEnd) {\n      if (!serviceMap.has(service)) serviceMap.set(service, []);\n      serviceMap.get(service).push([actualStart, actualEnd]);\n    }\n  }\n\n  const result = [];\n\n  for (const [service, intervals] of serviceMap.entries()) {\n    // Sort intervals by start time\n    intervals.sort((a, b) => a[0] - b[0]);\n\n    const merged = [];\n    if (intervals.length > 0) {\n      let [currStart, currEnd] = intervals[0];\n\n      for (let i = 1; i < intervals.length; i++) {\n        const [nextStart, nextEnd] = intervals[i];\n        // If the gap between current end and next start is <= gap, merge\n        if (nextStart <= currEnd + gap) {\n          currEnd = Math.max(currEnd, nextEnd);\n        } else {\n          merged.push([currStart, currEnd]);\n          [currStart, currEnd] = [nextStart, nextEnd];\n        }\n      }\n      merged.push([currStart, currEnd]);\n\n      // Calculate down time for each merged incident\n      // Since merged intervals are non-overlapping and joined by gaps > gap,\n      // we need to sum the lengths of the original intervals that comprise this group.\n      // However, the prompt says \"group outages into one incident... Use the first and last bounds\".\n      // And \"down counts only minutes actually covered... excluding all quiet gaps\".\n      \n      // Re-processing to group:\n      let groupStart = -1;\n      let groupEnd = -1;\n      let groupDown = 0;\n      let currentGroup = [];\n\n      for (let i = 0; i < merged.length; i++) {\n        // The \"merged\" array already represents the grouped incidents.\n        // But we need to calculate the 'down' time for each merged block.\n        // A merged block is formed by original intervals where gap <= gap.\n        // Wait, the logic above already groups them. Let's re-evaluate.\n      }\n      \n      // Correct logic for grouping:\n      // The 'merged' array above actually represents the final grouped incidents \n      // because we merged any that were within 'gap' of each other.\n      \n      for (const [mStart, mEnd] of merged) {\n        // To find 'down' time, we need to sum the lengths of original \n        // intervals that contributed to this specific merged block.\n        // Since the 'merged' blocks are disjoint and separated by > gap,\n        // we find which original intervals fall into which merged block.\n        \n        let totalDown = 0;\n        for (const [oStart, oEnd] of intervals) {\n          if (oStart >= mStart && oEnd <= mEnd) {\n            totalDown += (oEnd - oStart);\n          }\n        }\n        \n        result.push({\n          service,\n          start: mStart,\n          end: mEnd,\n          down: totalDown\n        });\n      }\n    }\n  }\n\n  // Sort: start (asc), service (asc), end (asc)\n  result.sort((a, b) => {\n    if (a.start !== b.start) return a.start - b.start;\n    if (a.service !== b.service) return a.service < b.service ? -1 : 1;\n    return a.end - b.end;\n  });\n\n  return result;\n}",
+      "role": "assistant"
+    },
+    "model": "gemma4:12b",
+    "prompt_eval_cached_count": 324,
+    "prompt_eval_count": 325,
+    "prompt_eval_duration": 7834,
+    "total_duration": 16062829875
+  },
+  "wall_ns": 16063423583
+}
