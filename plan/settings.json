@@ -1,0 +1,7 @@
+{
+  "model": "qwen3.5:9b",
+  "digest": "80bf5246d9d1ad418cce10169bb1c61a030e4c62da402274ca1ed569efd76e36",
+  "options": {"temperature": 0.4, "num_predict": 3072, "num_ctx": 8192},
+  "seeds": [41, 73, 109],
+  "tasks": ["stock", "outages"]
+}
