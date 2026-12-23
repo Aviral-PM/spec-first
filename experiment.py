@@ -60,6 +60,22 @@ def check_replication():
         assert candidate == dict(original, model=GEMMA["model"])
 
 
+def extend_schedule():
+    """Validate every new request against this model's recorded seed 41."""
+    baseline = ROOT / ("gemma" if MODEL == GEMMA["model"] else "results")
+    templates = {}
+    for k in read(baseline / "key.json"):
+        if k["seed"] == 41:
+            templates[k["task"], k["arm"]] = read(baseline / "raw" / (k["uid"] + ".json"))["request"]
+    seeds = read(ROOT / "extension/seeds.json")
+    assert len(seeds) == len(set(seeds)) == 10
+    assert set(seeds).isdisjoint(CONFIG["seeds"])
+    CONFIG["seeds"] = seeds
+    for task, seed, arm in schedule():
+        original = templates[task, arm]
+        assert request(task, seed, arm) == dict(original, options=dict(original["options"], seed=seed))
+
+
 def extract(reply):
     text = reply["message"]["content"]
     fence = re.fullmatch(r'\s*```[^\n]*\n(.*?)\n```\s*', text, re.S)
@@ -224,6 +240,7 @@ if __name__ == "__main__":
     parser.add_argument("action", choices=["generate", "score", "reveal", "replay"])
     parser.add_argument("folder", type=Path)
     parser.add_argument("--gemma", action="store_true", help="Run the pinned Gemma 4 12B replication")
+    parser.add_argument("--extra", action="store_true", help="Use the ten additional paired seeds")
     args = parser.parse_args()
     action, folder = args.action, args.folder.resolve()
     if args.gemma:
@@ -231,6 +248,8 @@ if __name__ == "__main__":
         MODEL = CONFIG["model"]
         if action != "score":
             check_replication()
+    if args.extra and action != "score":
+        extend_schedule()
     if action == "generate":
         generate(folder)
     elif action == "score":
