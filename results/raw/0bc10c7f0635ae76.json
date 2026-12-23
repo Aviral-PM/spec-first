@@ -1,0 +1,41 @@
+{
+  "request": {
+    "messages": [
+      {
+        "content": "Implement the requested library function in modern JavaScript for Node.js. Reply only with complete source defining a synchronous function solve(input) that returns a JSON value. No imports, exports, I/O, globals outside standard ECMAScript, external packages, tests, Markdown or explanation. All inputs satisfy the stated preconditions. The caller handles JSON parsing and serialization.\n",
+        "role": "system"
+      },
+      {
+        "content": "# Shift outage report\n\n## Problem\nTurn noisy outage alerts into incidents for a shift without double-counting downtime.\n\n## Users\nOn-call engineers supply alerts. The service desk reads the report.\n\n## Requirements and acceptance criteria\n1. Accept {window, gap, alerts}. Window is [start,end] with positive length. Alerts is an array of [service,start,end]. Service IDs are case-sensitive nonempty ASCII alphanumeric strings. Gap is a nonnegative integer in minutes. Times are integer minutes and arithmetic is safe integer.\n   - Acceptance: count only the intersection of each alert with the window. Include start and exclude end.\n2. Group outages by service.\n   - Acceptance: two consecutive periods of downtime belong to the same incident if the quiet time between them is at most gap. This applies across a chain of periods.\n3. Report incident span and downtime.\n   - Acceptance: return one {service,start,end,down} per incident in an array. Start and end are the first and last clipped bounds. Down counts each covered minute once and excludes all quiet time within the span.\n4. Order the combined report.\n   - Acceptance: sort ascending by start, then ASCII service ID, then end.\n\n## Edge cases\nIgnore reversed and zero-length alerts and empty intersections. Unsorted alerts, duplicates and overlaps must preserve the same coverage. Touching periods belong together even at gap zero.\n\n## Out of scope\nDate conversion, input validation and storage.\n",
+        "role": "user"
+      }
+    ],
+    "model": "qwen3.5:9b",
+    "options": {
+      "num_ctx": 8192,
+      "num_predict": 3072,
+      "seed": 73,
+      "temperature": 0.4
+    },
+    "stream": false,
+    "think": false
+  },
+  "response": {
+    "created_at": "2026-12-23T03:06:23.894097Z",
+    "done": true,
+    "done_reason": "stop",
+    "eval_count": 893,
+    "eval_duration": 13988528541,
+    "load_duration": 1891542,
+    "message": {
+      "content": "function solve(input) {\n  const { window: [winStart, winEnd], gap, alerts } = input;\n  \n  // Filter alerts that have a valid intersection with the window\n  // Intersection is [max(alertStart, winStart), min(alertEnd, winEnd))\n  // Valid if start < end\n  const clippedAlerts = [];\n  for (const alert of alerts) {\n    const [svc, aStart, aEnd] = alert;\n    let iStart = Math.max(aStart, winStart);\n    let iEnd = Math.min(aEnd, winEnd);\n    \n    if (iStart < iEnd) {\n      clippedAlerts.push([svc, iStart, iEnd]);\n    }\n  }\n\n  // Sort by start time, then service ID, then end time to ensure deterministic processing\n  // This handles unsorted input and ensures we process chronologically\n  clippedAlerts.sort((a, b) => {\n    if (a[1] !== b[1]) return a[1] - b[1];\n    if (a[0] !== b[0]) return a[0].localeCompare(b[0]);\n    return a[2] - b[2];\n  });\n\n  // Merge intervals and group by service\n  // We need to handle overlaps and gaps. Since we sorted by start time, \n  // we can iterate and merge. However, because multiple alerts for the same service \n  // might be interleaved with others (though unlikely in real logs, but possible here),\n  // we must strictly group by service first or handle the merging carefully.\n  \n  // Approach: Group by service, then sort each group by start time, then merge.\n  const groups = new Map();\n  for (const [svc, s, e] of clippedAlerts) {\n    if (!groups.has(svc)) {\n      groups.set(svc, []);\n    }\n    groups.get(svc).push([s, e]);\n  }\n\n  const result = [];\n\n  for (const svc of groups.keys()) {\n    const intervals = groups.get(svc);\n    // Sort intervals by start time\n    intervals.sort((a, b) => a[0] - b[0]);\n\n    let currentIncident = null;\n\n    for (const [s, e] of intervals) {\n      if (!currentIncident) {\n        // Start new incident\n        currentIncident = {\n          service: svc,\n          start: s,\n          end: e,\n          down: 0,\n          lastEnd: e\n        };\n      } else {\n        const timeSinceLastEnd = e - currentIncident.lastEnd;\n        \n        if (timeSinceLastEnd <= gap) {\n          // Merge into current incident\n          currentIncident.end = e;\n          currentIncident.down += (e - s);\n          currentIncident.lastEnd = e;\n        } else {\n          // Finalize current incident and start a new one\n          result.push(currentIncident);\n          \n          currentIncident = {\n            service: svc,\n            start: s,\n            end: e,\n            down: 0,\n            lastEnd: e\n          };\n        }\n      }\n    }\n    \n    // Push the last incident for this service\n    if (currentIncident) {\n      result.push(currentIncident);\n    }\n  }\n\n  // Final sort: ascending by start, then ASCII service ID, then end\n  result.sort((a, b) => {\n    if (a.start !== b.start) return a.start - b.start;\n    if (a.service !== b.service) return a.service.localeCompare(b.service);\n    return a.end - b.end;\n  });\n\n  // Format output: remove internal 'lastEnd' and ensure structure matches requirement\n  const finalResult = result.map(inc => ({\n    service: inc.service,\n    start: inc.start,\n    end: inc.end,\n    down: inc.down\n  }));\n\n  return finalResult;\n}",
+      "role": "assistant"
+    },
+    "model": "qwen3.5:9b",
+    "prompt_eval_cached_count": 391,
+    "prompt_eval_count": 396,
+    "prompt_eval_duration": 28828584,
+    "total_duration": 14020804208
+  },
+  "wall_ns": 14021443833
+}

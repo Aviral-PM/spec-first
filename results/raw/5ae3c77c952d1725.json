@@ -1,0 +1,41 @@
+{
+  "request": {
+    "messages": [
+      {
+        "content": "Implement the requested library function in modern JavaScript for Node.js. Reply only with complete source defining a synchronous function solve(input) that returns a JSON value. No imports, exports, I/O, globals outside standard ECMAScript, external packages, tests, Markdown or explanation. All inputs satisfy the stated preconditions. The caller handles JSON parsing and serialization.\n",
+        "role": "system"
+      },
+      {
+        "content": "Our on-call engineers need to turn noisy outage alerts into a shift report for the service desk without double-counting downtime. We'll send {window, gap, alerts}. The window is [start,end] and alerts is an array of [service,start,end]. All times are integer minutes with start included and end excluded. The window has positive length, but ignore zero-length or reversed alerts. Service IDs are case-sensitive nonempty ASCII alphanumeric strings. Gap is a nonnegative integer in minutes and all arithmetic is safe integer. Only count the part inside the window and drop empty intersections. Handle unsorted input, duplicates and overlaps. For each service, group outages into one incident whenever the quiet time between them is at most gap, including touching intervals. This can chain. Give us an array of {service,start,end,down} per incident. Use the first and last bounds of the clipped outages for the span, but down counts only minutes actually covered, once each, excluding all quiet gaps. Sort the whole report by start, then service in ASCII order, then end, all ascending. Don't do date conversion, validation or storage.\n",
+        "role": "user"
+      }
+    ],
+    "model": "qwen3.5:9b",
+    "options": {
+      "num_ctx": 8192,
+      "num_predict": 3072,
+      "seed": 109,
+      "temperature": 0.4
+    },
+    "stream": false,
+    "think": false
+  },
+  "response": {
+    "created_at": "2026-12-23T03:07:07.82518Z",
+    "done": true,
+    "done_reason": "stop",
+    "eval_count": 783,
+    "eval_duration": 11538067916,
+    "load_duration": 414084,
+    "message": {
+      "content": "function solve(input) {\n  const { window: [winStart, winEnd], gap, alerts } = input;\n  if (winStart >= winEnd || gap < 0) return [];\n\n  const clippedAlerts = [];\n  for (const alert of alerts) {\n    if (!alert || !Array.isArray(alert) || alert.length !== 3) continue;\n    const [service, aStart, aEnd] = alert;\n    if (typeof service !== 'string' || service.length === 0) continue;\n    if (!/^[A-Za-z0-9]+$/.test(service)) continue;\n    if (typeof aStart !== 'number' || typeof aEnd !== 'number') continue;\n    if (aStart >= aEnd) continue;\n\n    const s = Math.max(winStart, aStart);\n    const e = Math.min(winEnd, aEnd);\n    if (s < e) {\n      clippedAlerts.push([service, s, e]);\n    }\n  }\n\n  if (clippedAlerts.length === 0) return [];\n\n  clippedAlerts.sort((a, b) => {\n    if (a[1] !== b[1]) return a[1] - b[1];\n    if (a[2] !== b[2]) return a[2] - b[2];\n    return a[0].localeCompare(b[0]);\n  });\n\n  const incidents = [];\n  let currentIncident = null;\n\n  for (const [service, start, end] of clippedAlerts) {\n    if (!currentIncident || currentIncident.service !== service) {\n      if (currentIncident) {\n        incidents.push(currentIncident);\n      }\n      currentIncident = { service, start, end: start };\n    } else {\n      if (end - currentIncident.end <= gap) {\n        currentIncident.end = Math.max(currentIncident.end, end);\n      } else {\n        incidents.push(currentIncident);\n        currentIncident = { service, start, end: start };\n      }\n    }\n  }\n  if (currentIncident) {\n    incidents.push(currentIncident);\n  }\n\n  const result = [];\n  for (const incident of incidents) {\n    let down = 0;\n    let prev = -Infinity;\n    for (const alert of clippedAlerts) {\n      if (alert.service !== incident.service) continue;\n      const [_, aStart, aEnd] = alert;\n      const overlapStart = Math.max(incident.start, aStart);\n      const overlapEnd = Math.min(incident.end, aEnd);\n      if (overlapStart < overlapEnd) {\n        if (prev === -Infinity || prev >= overlapEnd) {\n          down += overlapEnd - overlapStart;\n        } else {\n          const gapSize = overlapStart - prev;\n          if (gapSize > 0) {\n            down += overlapEnd - overlapStart - gapSize;\n          }\n        }\n        prev = overlapEnd;\n      }\n    }\n\n    result.push({\n      service: incident.service,\n      start: incident.start,\n      end: incident.end,\n      down: down\n    });\n  }\n\n  result.sort((a, b) => {\n    if (a.start !== b.start) return a.start - b.start;\n    if (a.service !== b.service) return a.service.localeCompare(b.service);\n    return a.end - b.end;\n  });\n\n  return result;\n}",
+      "role": "assistant"
+    },
+    "model": "qwen3.5:9b",
+    "prompt_eval_cached_count": 315,
+    "prompt_eval_count": 316,
+    "prompt_eval_duration": 9792,
+    "total_duration": 11539575709
+  },
+  "wall_ns": 11541068708
+}

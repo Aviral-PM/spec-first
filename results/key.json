@@ -1,0 +1,86 @@
+[
+  {
+    "arm": "brief",
+    "seed": 41,
+    "sha256": "daaed714650ebfa767c7e841c705102df62ec57ef2f0b72e6e8277350a85e0ca",
+    "task": "stock",
+    "uid": "8ec13e6791c7a227"
+  },
+  {
+    "arm": "spec",
+    "seed": 41,
+    "sha256": "f998afcf4cb56300339fd1cd053617396ff1746fde1712c8001be1b33fe02625",
+    "task": "stock",
+    "uid": "ad00becee42ee00c"
+  },
+  {
+    "arm": "spec",
+    "seed": 41,
+    "sha256": "bbf4893a6891b7cd3552d91be602b4be87196e5726f5f79be42e62b70e8497fb",
+    "task": "outages",
+    "uid": "f9f7d03fe61776b7"
+  },
+  {
+    "arm": "brief",
+    "seed": 41,
+    "sha256": "58c380f9787f4c9bb476fd7b760fb2271b5d8b0d2a35b1191a7f18386c13fc2c",
+    "task": "outages",
+    "uid": "f8b834efbd707886"
+  },
+  {
+    "arm": "spec",
+    "seed": 73,
+    "sha256": "1d312503620e29ac1f68dc48f30fec39be0eed6a5fcd131e9ca516e1f70240e4",
+    "task": "stock",
+    "uid": "773b5fc4c53ecc8f"
+  },
+  {
+    "arm": "brief",
+    "seed": 73,
+    "sha256": "90b669fc66ce1d80b40e845b4499941037978478a44066330d9a7794ce2db523",
+    "task": "stock",
+    "uid": "e4d0fcf6237dc83c"
+  },
+  {
+    "arm": "brief",
+    "seed": 73,
+    "sha256": "276b889da236486738ba4914885cb0c46f822dc04d6d9d0f979422dd9f4e91e4",
+    "task": "outages",
+    "uid": "b30831a57d4a6a59"
+  },
+  {
+    "arm": "spec",
+    "seed": 73,
+    "sha256": "f1c4b7b078bb32e3d94e846584ee0494eb1fe35138a60b7a367ea2b7cccb541f",
+    "task": "outages",
+    "uid": "0bc10c7f0635ae76"
+  },
+  {
+    "arm": "brief",
+    "seed": 109,
+    "sha256": "e9a7ec63887cfae9355a7a028b56173aec7bcdaf14ad4ac5d07f6fa7f8bca3c9",
+    "task": "stock",
+    "uid": "d52455e1755b0419"
+  },
+  {
+    "arm": "spec",
+    "seed": 109,
+    "sha256": "cf01b3fbe9ed1bd60c1eafe6b23b75034e227b54f280fc183fd07ade7ee749b0",
+    "task": "stock",
+    "uid": "22e0a1f7726cb90e"
+  },
+  {
+    "arm": "spec",
+    "seed": 109,
+    "sha256": "5b82184057cde46fbda0fc068f94227b148741b9014af21c9090c301924695e8",
+    "task": "outages",
+    "uid": "60187ef42d52ac52"
+  },
+  {
+    "arm": "brief",
+    "seed": 109,
+    "sha256": "b6663c65f080bd1de35f75ba6ce6991b84b79d0a7e3d7fe155b3ab3bf6a1920f",
+    "task": "outages",
+    "uid": "5ae3c77c952d1725"
+  }
+]
