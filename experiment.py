@@ -1,4 +1,5 @@
 """Generate anonymous candidates, score without labels, then reveal pairs."""
+import argparse
 import hashlib
 import http.client
 import json
@@ -27,6 +28,8 @@ def save(path, obj):
 
 CONFIG = read(PLAN / "settings.json")
 MODEL = CONFIG["model"]
+GEMMA = dict(model="gemma4:12b",
+             digest="c6c61e74c905ac3a15f209c421dddf59444e2b28a10f25e8012a3d222e67c6e1")
 
 
 def schedule():
@@ -43,6 +46,18 @@ def request(task, seed, arm):
     return dict(model=MODEL, stream=False, think=False,
                 options=dict(CONFIG["options"], seed=seed),
                 messages=[dict(role="system", content=system), dict(role="user", content=prompt)])
+
+
+def check_replication():
+    """Compare every request with the corresponding saved Qwen request."""
+    baseline = ROOT / "results"
+    key = read(baseline / "key.json")
+    assert [(k["task"], k["seed"], k["arm"]) for k in key] == list(schedule())
+    for entry in key:
+        original = read(baseline / "raw" / (entry["uid"] + ".json"))["request"]
+        assert original["model"] == "qwen3.5:9b"
+        candidate = request(entry["task"], entry["seed"], entry["arm"])
+        assert candidate == dict(original, model=GEMMA["model"])
 
 
 def extract(reply):
@@ -205,8 +220,17 @@ def summarize(folder, verdicts):
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("Run without -O")
-    action, name = sys.argv[1:]
-    folder = Path(name).resolve()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("action", choices=["generate", "score", "reveal", "replay"])
+    parser.add_argument("folder", type=Path)
+    parser.add_argument("--gemma", action="store_true", help="Run the pinned Gemma 4 12B replication")
+    args = parser.parse_args()
+    action, folder = args.action, args.folder.resolve()
+    if args.gemma:
+        CONFIG.update(GEMMA)
+        MODEL = CONFIG["model"]
+        if action != "score":
+            check_replication()
     if action == "generate":
         generate(folder)
     elif action == "score":
@@ -218,5 +242,3 @@ if __name__ == "__main__":
         assert results == read(folder / "verdicts.json")
         assert summarize(folder, results) == read(folder / "summary.json")
         print("Verified", len(results), "submissions and", sum(map(len, results.values())), "verdicts")
-    else:
-        raise SystemExit("Expected generate, score, reveal or replay and a directory")
