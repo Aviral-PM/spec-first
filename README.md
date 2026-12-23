@@ -1,6 +1,35 @@
 # Does writing a spec improve generated code?
 
-**On these 2 tasks, the written spec raised the pass rate from 40/144 (27.78%) to 70/144 (48.61%), a gain of 20.83 percentage points.** Across [6 paired builds](results/summary.json), the spec won 5 and lost 1. It still missed 74 of 144 checks.
+**The spec-first advantage did not hold across both models.** On the same 144 checks per arm, Qwen gained 30 passes (+20.83 percentage points) and Gemma lost 11 (−7.64 points). Gemma's brief alone passed 105/144, exceeding Qwen's 70/144 with a spec.
+
+| Model | Ad hoc | Spec-first | Stock change | Held-out outages change | Pair wins / ties / losses |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [Qwen 3.5 9B](results/summary.json) | 40/144 (27.78%) | 70/144 (48.61%) | +5/72 | +25/72 | 5 / 0 / 1 |
+| [Gemma 4 12B](gemma/summary.json) | 105/144 (72.92%) | 94/144 (65.28%) | +4/72 | −15/72 | 2 / 1 / 3 |
+
+## How much the seed mattered
+
+Each cell gives brief → spec passes across 48 checks. Both models improved at the primary seed 41. Only Qwen improved at all 3 seeds.
+
+| Seed | Qwen 3.5 9B | Gemma 4 12B |
+| --- | ---: | ---: |
+| 41 | 4 → 24 | 18 → 41 |
+| 73 | 13 → 20 | 40 → 34 |
+| 109 | 23 → 26 | 47 → 19 |
+
+One [Gemma outage build](gemma/blind/outages/efe9bfc06e36e653.js) threw 22 exceptions at seed 109. Its paired brief passed all 24 checks. Dropping that pair would change Gemma's result from −11/144 to +11/120. All 6 pairs count in the headline.
+
+As a separate sensitivity check, dropping each of the 6 pairs in turn left Qwen ahead by 19 to 38 passes out of 120. Gemma ranged from 27 fewer to 11 more. These are 6 recalculations per model, each subtracting 1 pair's net score from the full total. The 48 inputs repeat across 3 seeds, so these results describe the 2 tested tasks.
+
+## Cost across models
+
+Gemma spent 7,409 tokens versus 6,550 for the brief (+859) and 84.55 seconds versus 76.78 (+7.77). Qwen saved 2,190 tokens and 46.69 seconds, with 95.84% of token savings from 1 pair. Compare costs within each model. The same stock brief took 326 input tokens on Gemma and 325 on Qwen. Drafting time was unmeasured.
+
+The [Gemma report](gemma/README.md) includes all 6 pairs, 8 case groups and replay commands. The [runner](experiment.py) checked all 12 Gemma requests against the saved Qwen requests with only the model name changed. Both runs used the same 48 cases and [blind judge](judge.py).
+
+## Qwen 3.5 9B original run
+
+Qwen still missed 74 of 144 checks with the spec.
 
 The primary comparison used seed 41. Stock reservation went from 2/24 to 12/24 and held-out outage reporting from 2/24 to 12/24. The results below include all 3 seeds, including the lowest-scoring builds.
 

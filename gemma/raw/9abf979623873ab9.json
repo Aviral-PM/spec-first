@@ -1,0 +1,41 @@
+{
+  "request": {
+    "messages": [
+      {
+        "content": "Implement the requested library function in modern JavaScript for Node.js. Reply only with complete source defining a synchronous function solve(input) that returns a JSON value. No imports, exports, I/O, globals outside standard ECMAScript, external packages, tests, Markdown or explanation. All inputs satisfy the stated preconditions. The caller handles JSON parsing and serialization.\n",
+        "role": "system"
+      },
+      {
+        "content": "# Stock reservations\n\n## Problem\nDecide which orders the shop can ship without overselling.\n\n## Users\nThe shop operator supplies orders. Packers read the packing screen.\n\n## Requirements and acceptance criteria\n1. Accept {stock, orders}. Stock maps SKU to available units. Each order in the array has {id, rush, items}, with boolean rush and an array of [sku, quantity] pairs. Accept case-sensitive nonempty ASCII alphanumeric SKU names and unique order IDs of the same form, positive integer quantities, nonnegative integer stock and safe integer totals.\n   - Acceptance: return {results, remaining}. Results has one {id, status, short} for each order in original input order.\n2. Prioritize rush orders.\n   - Acceptance: all rush orders get a turn before ordinary orders. Within each tier the earlier arrival has first claim.\n3. Reserve complete orders only.\n   - Acceptance: when stock covers all lines, deduct the full demand and report \"shipped\" with short equal to {}. Otherwise report \"waiting\" and leave all stock unchanged. Continue to the next order in either case.\n4. Explain shortages and expose final inventory.\n   - Acceptance: short maps exactly the deficient SKUs to units missing at the order's turn. Remaining maps exactly the incoming stock keys to their final quantities, including zero.\n\n## Edge cases\nCombine repeated lines for the same SKU. Treat absent stock as zero. Empty orders ship.\n\n## Out of scope\nRestocks, persistence and input validation.\n",
+        "role": "user"
+      }
+    ],
+    "model": "gemma4:12b",
+    "options": {
+      "num_ctx": 8192,
+      "num_predict": 3072,
+      "seed": 109,
+      "temperature": 0.4
+    },
+    "stream": false,
+    "think": false
+  },
+  "response": {
+    "created_at": "2026-12-23T03:16:34.2623Z",
+    "done": true,
+    "done_reason": "stop",
+    "eval_count": 605,
+    "eval_duration": 8834741541,
+    "load_duration": 416375,
+    "message": {
+      "content": "function solve(input) {\n  const { stock, orders } = input;\n  const inventory = new Map();\n  for (const [sku, qty] of Object.entries(stock)) {\n    inventory.set(sku, qty);\n  }\n\n  const results = [];\n  const remaining = {};\n\n  // Separate orders into rush and non-rush while maintaining original order\n  const rushOrders = [];\n  const normalOrders = [];\n\n  for (const order of orders) {\n    if (order.rush) {\n      rushOrders.push(order);\n    } else {\n      normalOrders.push(order);\n    }\n  }\n\n  const processOrder = (order) => {\n    const short = {};\n    let canShip = true;\n\n    // Aggregate quantities for the same SKU in one order\n    const demand = new Map();\n    for (const [sku, qty] of order.items) {\n      demand.set(sku, (demand.get(sku) || 0) + qty);\n    }\n\n    // Check availability\n    for (const [sku, qty] of demand) {\n      const available = inventory.get(sku) || 0;\n      if (available < qty) {\n        canShip = false;\n        short[sku] = qty - available;\n      }\n    }\n\n    if (canShip) {\n      // Deduct stock\n      for (const [sku, qty] of demand) {\n        const current = inventory.get(sku) || 0;\n        inventory.set(sku, current - qty);\n      }\n      return {\n        id: order.id,\n        status: \"shipped\",\n        short: {}\n      };\n    } else {\n      // Calculate shortages for all items in the order\n      for (const [sku, qty] of demand) {\n        const available = inventory.get(sku) || 0;\n        if (available < qty) {\n          short[sku] = qty - available;\n        }\n      }\n      return {\n        id: order.id,\n        status: \"waiting\",\n        short: short\n      };\n    }\n  };\n\n  // Process all rush orders first\n  for (const order of rushOrders) {\n    results.push(processOrder(order));\n  }\n\n  // Process all normal orders\n  for (const order of normalOrders) {\n    results.push(processOrder(order));\n  }\n\n  // Final inventory mapping\n  for (const sku in stock) {\n    remaining[sku] = inventory.get(sku) || 0;\n  }\n\n  return {\n    results,\n    remaining\n  };\n}",
+      "role": "assistant"
+    },
+    "model": "gemma4:12b",
+    "prompt_eval_cached_count": 401,
+    "prompt_eval_count": 405,
+    "prompt_eval_duration": 37033875,
+    "total_duration": 8874038292
+  },
+  "wall_ns": 8874934709
+}

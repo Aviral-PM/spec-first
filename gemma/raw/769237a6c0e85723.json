@@ -1,0 +1,41 @@
+{
+  "request": {
+    "messages": [
+      {
+        "content": "Implement the requested library function in modern JavaScript for Node.js. Reply only with complete source defining a synchronous function solve(input) that returns a JSON value. No imports, exports, I/O, globals outside standard ECMAScript, external packages, tests, Markdown or explanation. All inputs satisfy the stated preconditions. The caller handles JSON parsing and serialization.\n",
+        "role": "system"
+      },
+      {
+        "content": "Our on-call engineers need to turn noisy outage alerts into a shift report for the service desk without double-counting downtime. We'll send {window, gap, alerts}. The window is [start,end] and alerts is an array of [service,start,end]. All times are integer minutes with start included and end excluded. The window has positive length, but ignore zero-length or reversed alerts. Service IDs are case-sensitive nonempty ASCII alphanumeric strings. Gap is a nonnegative integer in minutes and all arithmetic is safe integer. Only count the part inside the window and drop empty intersections. Handle unsorted input, duplicates and overlaps. For each service, group outages into one incident whenever the quiet time between them is at most gap, including touching intervals. This can chain. Give us an array of {service,start,end,down} per incident. Use the first and last bounds of the clipped outages for the span, but down counts only minutes actually covered, once each, excluding all quiet gaps. Sort the whole report by start, then service in ASCII order, then end, all ascending. Don't do date conversion, validation or storage.\n",
+        "role": "user"
+      }
+    ],
+    "model": "gemma4:12b",
+    "options": {
+      "num_ctx": 8192,
+      "num_predict": 3072,
+      "seed": 73,
+      "temperature": 0.4
+    },
+    "stream": false,
+    "think": false
+  },
+  "response": {
+    "created_at": "2026-12-23T03:16:06.550027Z",
+    "done": true,
+    "done_reason": "stop",
+    "eval_count": 554,
+    "eval_duration": 8023156833,
+    "load_duration": 2549209,
+    "message": {
+      "content": "function solve({ window, gap, alerts }) {\n  const [winStart, winEnd] = window;\n  const serviceMap = new Map();\n\n  for (const [service, start, end] of alerts) {\n    if (start >= end || service === \"\") continue;\n    const s = Math.max(winStart, start);\n    const e = Math.min(winEnd, end);\n    if (s < e) {\n      if (!serviceMap.has(service)) serviceMap.set(service, []);\n      serviceMap.get(service).push([s, e]);\n    }\n  }\n\n  const result = [];\n\n  for (const [service, intervals] of serviceMap.entries()) {\n    const sorted = intervals.sort((a, b) => a[0] - b[0]);\n    const merged = [];\n    \n    if (sorted.length > 0) {\n      let [currS, currE] = sorted[0];\n      for (let i = 1; i < sorted.length; i++) {\n        const [nextS, nextE] = sorted[i];\n        if (nextS <= currE + gap) {\n          currE = Math.max(currE, nextE);\n        } else {\n          merged.push([currS, currE]);\n          [currS, currE] = [nextS, nextE];\n        }\n      }\n      merged.push([currS, currE]);\n    }\n\n    for (const [mS, mE] of merged) {\n      let totalDown = 0;\n      for (const [s, e] of sorted) {\n        const overlapS = Math.max(mS, s);\n        const overlapE = Math.min(mE, e);\n        if (overlapS < overlapE) {\n          totalDown += (overlapE - overlapS);\n        }\n      }\n      result.push({\n        service,\n        start: mS,\n        end: mE,\n        down: totalDown\n      });\n    }\n  }\n\n  result.sort((a, b) => {\n    if (a.start !== b.start) return a.start - b.start;\n    if (a.service !== b.service) return a.service < b.service ? -1 : 1;\n    return a.end - b.end;\n  });\n\n  return result;\n}",
+      "role": "assistant"
+    },
+    "model": "gemma4:12b",
+    "prompt_eval_cached_count": 324,
+    "prompt_eval_count": 325,
+    "prompt_eval_duration": 7708,
+    "total_duration": 8027684459
+  },
+  "wall_ns": 8028211083
+}
