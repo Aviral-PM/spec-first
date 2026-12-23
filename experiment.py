@@ -65,6 +65,41 @@ def api(port, endpoint, payload=None):
         conn.close()
 
 
+def checkpoint(models, root):
+    name, tag = MODEL.split(":")
+    manifest = root / "manifests/registry.ollama.ai/library" / name / tag
+    raw = manifest.read_bytes()
+    digest = hashlib.sha256(raw).hexdigest()
+    if digest != CONFIG["digest"]:
+        raise RuntimeError("Changed local manifest")
+    outer = json.loads(raw)
+    entries = [outer["config"]] + outer["layers"]
+    nested = []
+    for entry in entries:
+        path = root / "blobs" / entry["digest"].replace(":", "-")
+        h = hashlib.sha256()
+        with path.open("rb") as f:
+            for chunk in iter(lambda: f.read(1024 * 1024), b""):
+                h.update(chunk)
+        if entry["digest"] != "sha256:" + h.hexdigest() or path.stat().st_size != entry["size"]:
+            raise RuntimeError("Changed checkpoint blob")
+        if entry["mediaType"] == "application/vnd.docker.distribution.manifest.v2+json":
+            nested.append((h.hexdigest(), read(path)))
+    # Ollama 0.40.17 reports the selected manifest, not the installed wrapper.
+    if len(nested) != 1:
+        raise RuntimeError("Expected one pinned model manifest")
+    selected, inner = nested[0]
+    if (inner["config"] != outer["config"] or inner["layers"] != outer["layers"][:-2]
+            or outer["layers"][-1]["digest"] != "sha256:" + selected):
+        raise RuntimeError("Selected model differs from installed layers")
+    size = sum(e["size"] for e in [inner["config"]] + inner["layers"])
+    matches = [m for m in models if m["name"] == MODEL and not m.get("remote_host")]
+    if len(matches) != 1 or matches[0]["digest"] != selected or matches[0]["size"] != size:
+        raise RuntimeError("Ollama does not serve the pinned local model")
+    return dict(installed=digest, served=selected, blobs_verified=len(entries),
+                model_layers=len(inner["layers"]), model_bytes=size)
+
+
 def generate(folder):
     folder.mkdir(mode=0o700)
     (folder / "raw").mkdir()
@@ -90,14 +125,14 @@ def generate(folder):
         else:
             raise RuntimeError("Ollama startup timeout")
         models = api(port, "tags")["models"]
-        if not any(m["name"] == MODEL and m["digest"] == CONFIG["digest"] for m in models):
-            raise RuntimeError("Missing or changed local checkpoint")
+        identity = checkpoint(models, Path.home() / ".ollama/models")
         warm = dict(model=MODEL, stream=False, think=False, messages=[],
                     options=CONFIG["options"])
         save(folder / "environment.json", dict(ollama=version, python=platform.python_version(),
              system=platform.system(), machine=platform.machine(), os_release=platform.release(),
              node=subprocess.check_output(["node", "-v"], text=True).strip(),
-             digest=CONFIG["digest"], warmup=warm, warmup_reply=api(port, "chat", warm)))
+             digest=CONFIG["digest"], checkpoint=identity,
+             warmup=warm, warmup_reply=api(port, "chat", warm)))
         key = []
         for task, seed, arm in schedule():
             uid = secrets.token_hex(8)
