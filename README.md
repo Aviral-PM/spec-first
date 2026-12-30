@@ -1,5 +1,7 @@
 # Does writing a spec improve generated code?
 
+I compared a short brief with a written specification for two coding tasks. Each model produced 52 builds across 13 paired seeds, two tasks and two prompt styles. The [saved outputs and scores](extension/results.md) can be replayed without model credentials.
+
 **Across 13 seeds, spec-first helped Gemma 4 12B by 19.71 percentage points. Qwen 3.5 9B lost 1.12 points.** Only Gemma stayed ahead every time we dropped one seed. Both estimates changed sign from the [first 3 seeds](BASELINE.md).
 
 | Model | Ad hoc | Spec-first | Net passes | Change | Seeds won / tied / lost |
