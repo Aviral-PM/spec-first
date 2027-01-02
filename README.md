@@ -1,10 +1,22 @@
-# Does writing a spec improve generated code?
+# Does a structured spec format improve generated code?
+
+This tests two prompt formats that carry the same product rules: a short brief and a five-section spec. It does not test whether writing a spec helps a team find missing requirements.
 
 [![Tests and evaluations](https://github.com/Aviral-PM/spec-first/actions/workflows/evals.yml/badge.svg?branch=main)](https://github.com/Aviral-PM/spec-first/actions/workflows/evals.yml)
 
-I compared a short brief with a written specification for two coding tasks. Each model produced 52 builds across 13 paired seeds, two tasks and two prompt styles. The [saved outputs and scores](extension/results.md) can be replayed without model credentials.
+**In short.** I tested whether giving a local coding model a structured spec instead of a short brief improves the code it writes, using two models, two tasks and 13 seeds. Across all 13 seeds the spec helped Gemma 4 12B by about 20 percentage points and did nothing for Qwen 3.5 9B (−1.12 points), but both effects had the opposite sign in the first 3 seeds, so those seeds alone pointed the wrong way for both models. A product team should not assume spec-first is better: measure it per model, on enough seeds, before mandating a format.
 
-**Across 13 seeds, spec-first helped Gemma 4 12B by 19.71 percentage points. Qwen 3.5 9B lost 1.12 points.** Only Gemma stayed ahead every time we dropped one seed. Both estimates changed sign from the [first 3 seeds](BASELINE.md).
+> **Limits**
+> - Two small models (12B and 9B) run locally. The results may not carry over to larger or hosted models.
+> - The same 48 test cases recur across all 13 seeds, so the results describe these 2 tasks only.
+> - One author, one machine (macOS on arm64 in all four environment records), one Ollama version.
+> - This README says commits `8ce7080`, `cdb1a4b` and `5c6dea5` locked the prompts, cases, judge and seeds before generation. Git shows the order of those commits, and CI confirms the locked files have not changed since. It does not prove the commit dates are true, because an author can set them, or that no generation run happened earlier. Treat the order as the author's record, not independent evidence.
+> - Scores come from a deterministic test harness that compares output to expected JSON. There are no human or model graders.
+> - The ranges below measure sensitivity to dropping one seed. They do not establish statistical significance.
+
+The [saved outputs and scores](extension/results.md) can be replayed without model credentials. Each model produced 52 builds across 13 paired seeds, two tasks and two prompt styles.
+
+Exact figures: spec-first helped Gemma 4 12B by 19.71 percentage points and changed Qwen 3.5 9B by −1.12 points. Only Gemma stayed ahead every time one seed was dropped. Both estimates changed sign from the [first 3 seeds](BASELINE.md).
 
 | Model | Ad hoc | Spec-first | Net passes | Change | Seeds won / tied / lost |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -44,14 +56,14 @@ Gemma used 34,747 tokens with the spec versus 32,172 with the brief, or 20.93 ex
 
 The [spec format](plan/format.md) has 5 sections. Both prompts contain the same product rules. The comparison measures how 2 presentations of those rules affect one-shot code generation. It does not measure the work of finding missing requirements.
 
-| Task | Brief | Spec | Frozen cases |
+| Task | Brief | Spec | Fixed cases |
 | --- | --- | --- | --- |
 | Stock reservation | [189 words](plan/stock/brief.md) | [229 words](plan/stock/spec.md) | [24](plan/stock/cases.json) |
 | Outage reporting | [176 words](plan/outages/brief.md) | [223 words](plan/outages/spec.md) | [24](plan/outages/cases.json) |
 
-- Commit `8ce7080` froze the 4 prompts, [system instruction](plan/system.txt), [settings](plan/settings.json), 48 expected answers and [judge](judge.py). Each request used temperature 0.4, an 8,192-token context and a 3,072-token output cap.
-- Commit `cdb1a4b` fixed [seeds 110–119](extension/seeds.json) and the [comparison plan](extension/protocol.md) before generation. The [runner](experiment.py) matched all 80 new requests against the same model's seed 41 request, allowing only the seed value to change.
-- Commit `5c6dea5` recorded 80 anonymous outputs and 1,920 blind verdicts before the labels were joined. The 24 previous outputs were reused. The full comparison covers 104 builds and 2,496 verdicts.
+- Commit `8ce7080` locked the 4 prompts, [system instruction](plan/system.txt), [settings](plan/settings.json), 48 expected answers and [judge](judge.py). Each request used temperature 0.4, an 8,192-token context and a 3,072-token output cap.
+- Commit `cdb1a4b` set [seeds 110–119](extension/seeds.json) and the [comparison plan](extension/protocol.md) before generation. The [runner](experiment.py) matched all 80 new requests against the same model's seed 41 request, allowing only the seed value to change.
+- Commit `5c6dea5` recorded 80 anonymous outputs and 1,920 test-harness verdicts before the labels were joined. The 24 previous outputs were reused. The full comparison covers 104 builds and 2,496 verdicts.
 
 | Archive | Requests and responses | Anonymous code | Labels | Paired results |
 | --- | --- | --- | --- | --- |
