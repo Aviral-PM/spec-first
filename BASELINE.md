@@ -1,4 +1,4 @@
-# Does writing a spec improve generated code?
+# Does a structured spec format improve generated code?
 
 **The spec-first advantage did not hold across both models.** On the same 144 checks per arm, Qwen gained 30 passes (+20.83 percentage points) and Gemma lost 11 (−7.64 points). Gemma's brief alone passed 105/144, exceeding Qwen's 70/144 with a spec.
 
